@@ -27,6 +27,7 @@
     "perf:summary": "node scripts/perf-summary.mjs"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "postgres": "^3.4.11",
