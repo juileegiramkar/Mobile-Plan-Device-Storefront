@@ -4,7 +4,8 @@ import { createFlagChecker, flagOverridesAllowed, parseOverrides } from "@/lib/f
 import { getFlags, toFlagStates } from "@/lib/flags/queries";
 import { priceCart, type CartPricing } from "@/lib/promotions/engine";
 import { getPromotionRules } from "@/lib/promotions/queries";
-import { VISITOR_COOKIE, toEngineLines, type CartLine } from "./queries";
+import { VISITOR_COOKIE } from "@/lib/visitor";
+import { toEngineLines, type CartLine } from "./queries";
 
 export const FLAG_OVERRIDE_COOKIE = "flag_overrides";
 

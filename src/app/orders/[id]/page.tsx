@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db, schema } from "@/db";
-import { isUuid } from "@/lib/cart/queries";
+import { isUuid } from "@/lib/visitor";
 import { formatPrice, formatStorage } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };

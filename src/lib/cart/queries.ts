@@ -3,16 +3,10 @@ import { asc, count, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db, schema } from "@/db";
 import type { CartLineInput } from "@/lib/promotions/engine";
+import { isUuid } from "@/lib/visitor";
 
 export const CART_COOKIE = "cart_id";
-export const VISITOR_COOKIE = "vid";
 export const MAX_LINES = 5;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string | undefined): value is string {
-  return !!value && UUID.test(value);
-}
 
 export async function getCartId(): Promise<string | null> {
   const id = (await cookies()).get(CART_COOKIE)?.value;

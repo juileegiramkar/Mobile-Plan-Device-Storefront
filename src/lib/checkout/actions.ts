@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { priceCartForVisitor } from "@/lib/cart/pricing";
 import { CART_COOKIE, getCartId, getCartLines } from "@/lib/cart/queries";
+import { recordConversion } from "@/lib/experiments/events";
 import { checkoutSchema, type CheckoutField, type CheckoutState } from "./schema";
 
 export async function placeOrder(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
@@ -67,6 +68,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
 
   await db().delete(schema.carts).where(eq(schema.carts.id, cartId));
   (await cookies()).delete(CART_COOKIE);
+  if (lines.some((line) => line.plan)) await recordConversion("checkout");
 
   redirect(`/orders/${order.id}`);
 }

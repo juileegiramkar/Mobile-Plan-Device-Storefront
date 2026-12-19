@@ -6,7 +6,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { CART_COOKIE, MAX_LINES, getCartId, getCartLineCount, isUuid } from "./queries";
+import { ensureVisitorId, recordConversion } from "@/lib/experiments/events";
+import { isUuid } from "@/lib/visitor";
+import { CART_COOKIE, MAX_LINES, getCartId, getCartLineCount } from "./queries";
 
 const { carts, cartLines, deviceVariants, devices, plans } = schema;
 
@@ -20,6 +22,7 @@ const COOKIE_OPTIONS = {
 
 /** Returns the visitor's cart id, creating the cart (and cookie) on first add. */
 async function ensureCart(): Promise<string> {
+  await ensureVisitorId();
   const jar = await cookies();
   const existing = jar.get(CART_COOKIE)?.value;
   if (isUuid(existing)) {
@@ -72,6 +75,7 @@ export async function addDeviceLine(_prev: AddToCartState, formData: FormData): 
   }
   await db().insert(cartLines).values({ cartId, variantId, color, payment, planId });
   await touch(cartId);
+  if (planId !== null) await recordConversion("add_plan");
   redirect("/cart");
 }
 
@@ -84,6 +88,7 @@ export async function addPlanLine(formData: FormData) {
   if ((await getCartLineCount(cartId)) < MAX_LINES) {
     await db().insert(cartLines).values({ cartId, planId: planId.data });
     await touch(cartId);
+    await recordConversion("add_plan");
   }
   redirect("/cart");
 }
