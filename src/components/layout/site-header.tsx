@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { CartButton, CartLink } from "@/components/cart/cart-button";
 import { Logo } from "./logo";
 
 const NAV = [
@@ -7,7 +9,7 @@ const NAV = [
   { href: "/deals", label: "Deals" },
 ] as const;
 
-export function SiteHeader({ cart }: { cart?: React.ReactNode }) {
+export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
       <div className="container-page flex h-16 items-center gap-6">
@@ -25,11 +27,9 @@ export function SiteHeader({ cart }: { cart?: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        {cart ?? (
-          <Link href="/cart" className="rounded-full px-3 py-2 text-sm font-medium hover:bg-surface">
-            Cart
-          </Link>
-        )}
+        <Suspense fallback={<CartLink count={null} />}>
+          <CartButton />
+        </Suspense>
       </div>
     </header>
   );

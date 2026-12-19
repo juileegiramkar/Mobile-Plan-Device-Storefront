@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AddToCartForm } from "@/components/cart/add-to-cart-form";
+import { PlanPicker } from "@/components/cart/plan-picker";
+import { SubmitButton } from "@/components/cart/submit-button";
 import { PhoneConfigurator } from "@/components/catalog/phone-configurator";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
 import { getPhone, getSimilarPhones, getTopPhoneSlugs, type PhoneDetail } from "@/lib/catalog/queries";
 import { formatPrice, formatRam, monthlyInstallment } from "@/lib/format";
+import { getPlans } from "@/lib/plans/queries";
 import { matchDeviceDeals } from "@/lib/promotions/engine";
 import { formatEnds } from "@/lib/promotions/links";
 import { getStorefrontPromotions, type StorefrontPromotion } from "@/lib/promotions/queries";
@@ -88,9 +92,10 @@ async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "param
   const phone = await getPhone(slug);
   if (!phone) notFound();
 
-  const [similar, { live }] = await Promise.all([
+  const [similar, { live }, plans] = await Promise.all([
     getSimilarPhones(phone.id, phone.brandId, phone.basePriceCents),
     getStorefrontPromotions(),
+    getPlans(),
   ]);
   const deals = matchDeviceDeals(
     { brandSlug: phone.brandSlug, has5g: phone.has5g, priceCents: phone.basePriceCents },
@@ -118,6 +123,7 @@ async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "param
         </ol>
       </nav>
 
+      <AddToCartForm>
       <PhoneConfigurator
         name={phone.name}
         colors={phone.colors}
@@ -133,11 +139,16 @@ async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "param
           </div>
         }
       >
+        <PlanPicker plans={plans} />
+        <SubmitButton pendingLabel="Adding…" className="w-full">
+          Add to cart
+        </SubmitButton>
         <div className="space-y-4 border-t border-line pt-6">
           <DealsBox deals={deals} />
           <Highlights phone={phone} />
         </div>
       </PhoneConfigurator>
+      </AddToCartForm>
 
       <section aria-labelledby="specs" className="mt-16">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

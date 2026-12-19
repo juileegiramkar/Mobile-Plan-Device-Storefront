@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SubmitButton } from "@/components/cart/submit-button";
 import { PlanCards } from "@/components/plans/plan-cards";
 import { planDeals } from "@/components/promotions/badges";
+import { addPlanLine } from "@/lib/cart/actions";
 import { getPlans } from "@/lib/plans/queries";
 import { getStorefrontPromotions } from "@/lib/promotions/queries";
 
@@ -26,14 +28,22 @@ export default async function PlansPage() {
           plans={plans}
           dealFor={planDeals(live)}
           actions={(plan) => (
-            <Link
-              href="/phones"
-              className={`block rounded-full px-4 py-2.5 text-center text-sm font-semibold ${
-                plan.isPopular ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-ink/20 hover:border-ink"
-              }`}
-            >
-              Choose a phone
-            </Link>
+            <>
+              <Link
+                href="/phones"
+                className={`block rounded-full px-4 py-2.5 text-center text-sm font-semibold ${
+                  plan.isPopular ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-ink/20 hover:border-ink"
+                }`}
+              >
+                Choose a phone
+              </Link>
+              <form action={addPlanLine}>
+                <input type="hidden" name="planId" value={plan.id} />
+                <SubmitButton variant="secondary" pendingLabel="Adding…" className="w-full">
+                  Bring your own phone
+                </SubmitButton>
+              </form>
+            </>
           )}
         />
       </div>
