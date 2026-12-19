@@ -1,5 +1,6 @@
 import "server-only";
 import { asc, desc, sql } from "drizzle-orm";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
@@ -13,6 +14,8 @@ import { checkAdminAccess } from "./auth";
 export async function requireAdmin() {
   const access = checkAdminAccess((await headers()).get("authorization"));
   if (access !== "ok") notFound();
+  // Everything after this is per-request database reads.
+  await io();
 }
 
 export type VariantResult = { variant: PlanLayout; visitors: number; addPlan: number; checkout: number };

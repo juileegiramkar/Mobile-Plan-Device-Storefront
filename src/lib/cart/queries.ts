@@ -1,5 +1,6 @@
 import "server-only";
 import { asc, count, eq } from "drizzle-orm";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { db, schema } from "@/db";
 import type { CartLineInput } from "@/lib/promotions/engine";
@@ -31,6 +32,8 @@ export type CartLine = {
 };
 
 export async function getCartLines(cartId: string): Promise<CartLine[]> {
+  // Per-request data: keep it out of any prerender (the driver reads Math.random).
+  await io();
   const { cartLines, deviceVariants, devices, brands, plans } = schema;
   const rows = await db()
     .select({

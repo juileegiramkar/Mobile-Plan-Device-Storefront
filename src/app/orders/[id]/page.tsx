@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db, schema } from "@/db";
@@ -28,6 +29,7 @@ export default function OrderPage({ params }: PageProps<"/orders/[id]">) {
 async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  await io();
   const [order] = await db().select().from(schema.orders).where(eq(schema.orders.id, id));
   if (!order) notFound();
   const summary = order.summary as OrderSummary;
