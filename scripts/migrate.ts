@@ -6,7 +6,8 @@ import postgres from "postgres";
 loadEnvConfig(process.cwd());
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  // Prefer the direct connection for migrations when a pooler URL is the default.
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   const client = postgres(url, { max: 1, onnotice: () => {} });
   await migrate(drizzle(client), { migrationsFolder: "./drizzle" });

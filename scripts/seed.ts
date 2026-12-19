@@ -3,6 +3,7 @@
  *
  *   npm run db:seed            # replace catalog, plans, promotions, flags; clears carts
  *   npm run db:seed -- --all   # also clears orders and experiment events
+ *   npm run db:seed -- --if-empty   # only seed a fresh database (deploys)
  *
  * Safe to re-run: everything it owns is replaced in one transaction.
  */
@@ -27,9 +28,11 @@ function chunk<T>(items: T[], size: number): T[][] {
 }
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  // Prefer the direct connection for scripts when a pooler URL is the default.
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   const clearAll = process.argv.includes("--all");
+  const ifEmpty = process.argv.includes("--if-empty");
 
   const { phones } = JSON.parse(
     readFileSync(path.join(process.cwd(), "data", "phones.json"), "utf8"),
@@ -43,6 +46,15 @@ async function main() {
 
   const client = postgres(url, { max: 1, onnotice: () => {} });
   const db = drizzle(client, { schema });
+
+  if (ifEmpty) {
+    const [{ devices }] = await client<{ devices: number }[]>`select count(*)::int as devices from devices`;
+    if (devices > 0) {
+      console.log(`Database already has ${devices} phones; skipping seed`);
+      await client.end();
+      return;
+    }
+  }
 
   await db.transaction(async (tx) => {
     await tx.execute(sql`

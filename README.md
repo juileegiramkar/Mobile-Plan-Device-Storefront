@@ -140,13 +140,18 @@ push and posts a summary on the workflow run.
 
 ## Deploying to Vercel
 
-1. Create a Postgres database (Neon or Vercel Postgres) and copy its pooled
-   connection string.
-2. Import the GitHub repo in Vercel. Set `DATABASE_URL`, and optionally
-   `ADMIN_PASSWORD` and `PLAN_LAYOUT_EXPERIMENT` (`on`, `off`, `cards` or
-   `table`).
-3. Apply migrations and seed once: `DATABASE_URL=<url> npm run db:setup`.
-4. Every pull request then gets a preview deployment. When it is ready,
+1. Import the GitHub repo in Vercel (framework: Next.js, settings as
+   detected).
+2. In the project's **Storage** tab, add a Neon Postgres database and connect
+   it to all environments. That sets `DATABASE_URL` (pooled) and
+   `DATABASE_URL_UNPOOLED`. To give each preview deployment its own copy of
+   the data, turn on Neon's preview branching.
+3. Optionally set `ADMIN_PASSWORD` (enables `/admin`, user `admin`) and
+   `PLAN_LAYOUT_EXPERIMENT` (`on`, `off`, `cards` or `table`).
+4. Deploy. `vercel.json` runs `npm run db:deploy` before every build: it
+   applies migrations and seeds the catalog only when the database is empty,
+   so admin changes survive redeploys.
+5. Every pull request then gets a preview deployment. When it is ready,
    `.github/workflows/preview-e2e.yml` runs the Playwright suite against the
    preview URL. If Deployment Protection is on, add a
    `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret.
