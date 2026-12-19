@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in the storefront is broken or wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to /phones?brand=samsung
+        2. Add the Galaxy S21 to the cart on Unlimited Plus
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL or preview deployment
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Catalog and filters, Phone page, Plans, Cart and pricing, Checkout, Promotions or flags, Admin, Performance, Other]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: Pixel 7, Chrome 130

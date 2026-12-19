@@ -1,0 +1,23 @@
+name: Feature or promotion request
+description: Propose a storefront change, a new promotion type or an experiment.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: Who is it for and what should change for them?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: For promotions, include conditions, reward, dates and whether it should sit behind a feature flag.
+    validations:
+      required: true
+  - type: textarea
+    id: measure
+    attributes:
+      label: How we will know it worked
+      description: Metric, A/B test, or Core Web Vitals budget it must stay within.
