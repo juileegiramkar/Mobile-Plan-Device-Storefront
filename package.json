@@ -4,20 +4,23 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "predev": "npm run images",
     "build": "next build",
+    "prebuild": "npm run images",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "images": "tsx scripts/generate-images.ts",
+    "data:import": "tsx scripts/import-phones.ts",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:studio": "drizzle-kit studio",
-    "data:import": "tsx scripts/import-phones.ts",
-    "test": "vitest run",
-    "test:watch": "vitest",
     "db:seed": "tsx scripts/seed.ts",
-    "db:setup": "npm run db:migrate && npm run db:seed"
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

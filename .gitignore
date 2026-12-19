@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local caches
 /.cache
+
+# generated product images (npm run images)
+/public/generated
