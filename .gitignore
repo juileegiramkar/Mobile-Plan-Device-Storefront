@@ -46,3 +46,6 @@ next-env.d.ts
 
 # generated product images (npm run images)
 /public/generated
+
+# local tool config
+/.claude
