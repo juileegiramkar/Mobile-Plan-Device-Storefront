@@ -42,60 +42,67 @@ async function Listing({ searchParams }: Pick<PageProps<"/phones">, "searchParam
   // Remount uncontrolled inputs whenever the URL changes.
   const key = phonesHref(filters);
 
+  // The filter column and the results are separate Suspense boundaries, so
+  // React hydrates them independently: tapping a filter only waits for the
+  // filter panel to hydrate, not all 24 product cards.
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[15rem_1fr]">
-      <div>
-        <input type="checkbox" id="show-filters" className="peer sr-only" />
-        <label
-          htmlFor="show-filters"
-          className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-semibold peer-focus-visible:outline-2 lg:hidden"
-        >
-          Filters{filterCount > 0 ? ` (${filterCount})` : ""}
-          <span aria-hidden="true">▾</span>
-        </label>
-        <aside aria-label="Filters" className="mt-3 hidden peer-checked:block lg:mt-0 lg:block">
-          <FilterPanel key={key} filters={filters} brands={facets.brands} formId={FORM_ID} />
-        </aside>
-      </div>
-
-      <section aria-label="Results" className="min-w-0">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="phone-search" className="sr-only">
-              Search phones
-            </label>
-            <input
-              key={key}
-              id="phone-search"
-              type="search"
-              name="q"
-              form={FORM_ID}
-              defaultValue={filters.q}
-              placeholder="Search by name, e.g. Galaxy S21"
-              className="min-w-0 flex-1 rounded-full border border-line px-4 py-2.5 text-sm"
-            />
-            <SortSelect key={`sort-${key}`} formId={FORM_ID} value={filters.sort} />
-          </div>
-          <p className="text-sm text-muted" aria-live="polite">
-            {result.total.toLocaleString("en-US")} of {facets.total.toLocaleString("en-US")} phones
-          </p>
-          <ActiveFilters filters={filters} brandNames={brandNames} />
+      <Suspense>
+        <div>
+          <input type="checkbox" id="show-filters" className="peer sr-only" />
+          <label
+            htmlFor="show-filters"
+            className="flex cursor-pointer items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-semibold peer-focus-visible:outline-2 lg:hidden"
+          >
+            Filters{filterCount > 0 ? ` (${filterCount})` : ""}
+            <span aria-hidden="true">▾</span>
+          </label>
+          <aside aria-label="Filters" className="mt-3 hidden peer-checked:block lg:mt-0 lg:block">
+            <FilterPanel key={key} filters={filters} brands={facets.brands} formId={FORM_ID} />
+          </aside>
         </div>
+      </Suspense>
 
-        <div className="mt-6">
-          {result.items.length > 0 ? (
-            <PhoneGrid phones={result.items} badgeFor={phoneBadges(live)} />
-          ) : (
-            <div className="rounded-2xl border border-dashed border-line p-10 text-center">
-              <p className="font-semibold">No phones match these filters.</p>
-              <Link href="/phones" className="mt-2 inline-block text-sm font-medium text-brand-600 hover:underline">
-                Clear all filters
-              </Link>
+      <Suspense>
+        <section aria-label="Results" className="min-w-0">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <label htmlFor="phone-search" className="sr-only">
+                Search phones
+              </label>
+              <input
+                key={key}
+                id="phone-search"
+                type="search"
+                name="q"
+                form={FORM_ID}
+                defaultValue={filters.q}
+                placeholder="Search by name, e.g. Galaxy S21"
+                className="min-w-0 flex-1 rounded-full border border-line px-4 py-2.5 text-sm"
+              />
+              <SortSelect key={`sort-${key}`} formId={FORM_ID} value={filters.sort} />
             </div>
-          )}
-        </div>
-        <Pagination filters={filters} pageCount={result.pageCount} />
-      </section>
+            <p className="text-sm text-muted" aria-live="polite">
+              {result.total.toLocaleString("en-US")} of {facets.total.toLocaleString("en-US")} phones
+            </p>
+            <ActiveFilters filters={filters} brandNames={brandNames} />
+          </div>
+
+          <div className="mt-6">
+            {result.items.length > 0 ? (
+              <PhoneGrid phones={result.items} badgeFor={phoneBadges(live)} eagerImages={4} />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-line p-10 text-center">
+                <p className="font-semibold">No phones match these filters.</p>
+                <Link href="/phones" className="mt-2 inline-block text-sm font-medium text-brand-600 hover:underline">
+                  Clear all filters
+                </Link>
+              </div>
+            )}
+          </div>
+          <Pagination filters={filters} pageCount={result.pageCount} />
+        </section>
+      </Suspense>
     </div>
   );
 }

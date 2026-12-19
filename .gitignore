@@ -49,3 +49,12 @@ next-env.d.ts
 
 # local tool config
 /.claude
+
+# playwright
+/test-results
+/playwright-report
+/blob-report
+
+# scratch perf results (committed baselines are named explicitly)
+/perf/round*.json
+/perf/latest.json

@@ -5,7 +5,7 @@ type Props = {
   phones: PhoneSummary[];
   /** Renders a promotion badge for a phone, if one applies. */
   badgeFor?: (phone: PhoneSummary) => React.ReactNode;
-  /** Number of leading images to load eagerly (above the fold). */
+  /** Leading images to load eagerly (above the fold); the first two also get fetch priority. */
   eagerImages?: number;
 };
 
@@ -15,7 +15,11 @@ export function PhoneGrid({ phones, badgeFor, eagerImages = 0 }: Props) {
       {phones.map((phone, i) => (
         <li key={phone.id} className="flex">
           <div className="w-full">
-            <PhoneCard phone={phone} badge={badgeFor?.(phone)} preloadImage={i < eagerImages} />
+            <PhoneCard
+              phone={phone}
+              badge={badgeFor?.(phone)}
+              imageLoading={i < Math.min(2, eagerImages) ? "high" : i < eagerImages ? "eager" : "lazy"}
+            />
           </div>
         </li>
       ))}

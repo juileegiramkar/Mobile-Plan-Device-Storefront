@@ -1,26 +1,20 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useRef, useTransition } from "react";
 import {
   BATTERY_OPTIONS,
   RAM_OPTIONS,
   SCREEN_SIZES,
   STORAGE_OPTIONS,
   YEAR_OPTIONS,
-  parseFilters,
-  phonesHref,
   type PhoneFilters,
-  type SearchParams,
 } from "@/lib/catalog/filters";
 import { formatStorage } from "@/lib/format";
+import { FilterForm } from "./filter-form";
 
 type Brand = { slug: string; name: string; count: number };
 
 type Props = {
   filters: PhoneFilters;
   brands: Brand[];
-  /** id the sort <select> uses to join this form. */
+  /** id the search box and sort <select> use to join this form. */
   formId: string;
 };
 
@@ -50,49 +44,14 @@ function Check(props: { name: string; value: string; label: string; checked: boo
   );
 }
 
-/**
- * A plain GET form, so filtering works without JavaScript. With JavaScript,
- * each change navigates to the canonical URL for the new filters and the
- * server renders the filtered list.
- */
+/** Filter fieldsets, rendered on the server inside the client FilterForm. */
 export function FilterPanel({ filters, brands, formId }: Props) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-
-  function submit(form: HTMLFormElement) {
-    const params: SearchParams = {};
-    for (const [key, value] of new FormData(form)) {
-      if (typeof value !== "string" || value === "") continue;
-      const existing = params[key];
-      params[key] = existing === undefined ? value : [existing, value].flat();
-    }
-    const next = parseFilters(params);
-    startTransition(() => router.push(phonesHref({ ...next, page: 1 }), { scroll: false }));
-  }
-
   const top = brands.slice(0, TOP_BRANDS);
   const rest = brands.slice(TOP_BRANDS);
   const restSelected = rest.some((b) => filters.brands.includes(b.slug));
 
   return (
-    <form
-      action="/phones"
-      method="get"
-      id={formId}
-      ref={formRef}
-      aria-busy={pending}
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit(e.currentTarget);
-      }}
-      onChange={(e) => {
-        // Price inputs submit on blur or Enter instead of on every keystroke.
-        if (e.target instanceof HTMLInputElement && e.target.type === "number") return;
-        submit(e.currentTarget);
-      }}
-      className={pending ? "text-ink opacity-70 transition-opacity" : "text-ink"}
-    >
+    <FilterForm formId={formId}>
       <Fieldset legend="Brand">
         {top.map((b) => (
           <Check key={b.slug} name="brand" value={b.slug} label={`${b.name} (${b.count})`} checked={filters.brands.includes(b.slug)} />
@@ -122,7 +81,6 @@ export function FilterPanel({ filters, brands, formId }: Props) {
             step={50}
             placeholder="Min $"
             defaultValue={filters.minPrice ?? ""}
-            onBlur={() => formRef.current && submit(formRef.current)}
             className="w-full rounded-lg border border-line px-2 py-1.5"
           />
           <span className="text-muted">to</span>
@@ -135,7 +93,6 @@ export function FilterPanel({ filters, brands, formId }: Props) {
             step={50}
             placeholder="Max $"
             defaultValue={filters.maxPrice ?? ""}
-            onBlur={() => formRef.current && submit(formRef.current)}
             className="w-full rounded-lg border border-line px-2 py-1.5"
           />
         </div>
@@ -194,6 +151,6 @@ export function FilterPanel({ filters, brands, formId }: Props) {
       >
         Apply filters
       </button>
-    </form>
+    </FilterForm>
   );
 }

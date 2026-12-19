@@ -58,7 +58,7 @@ export function PhoneConfigurator({ name, colors, variants, header, children }: 
             imageKey={color.imageKey}
             alt={`${name} in ${color.name}`}
             sizes="(min-width: 1280px) 600px, (min-width: 768px) 45vw, 100vw"
-            preload
+            highPriority
             className="size-full object-contain p-6"
           />
         </div>

@@ -18,6 +18,10 @@ export default async function HomePage() {
           alt=""
           fill
           sizes="100vw"
+          quality={60}
+          preload
+          loading="eager"
+          fetchPriority="high"
           className="-z-10 object-cover object-right"
           placeholder="blur"
         />

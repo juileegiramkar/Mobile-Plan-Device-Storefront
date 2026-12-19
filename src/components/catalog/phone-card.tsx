@@ -7,10 +7,11 @@ import { DeviceImage } from "./device-image";
 type Props = {
   phone: PhoneSummary;
   badge?: React.ReactNode;
-  preloadImage?: boolean;
+  /** Load the image now; "high" also gives it fetch priority (LCP). */
+  imageLoading?: "lazy" | "eager" | "high";
 };
 
-export function PhoneCard({ phone, badge, preloadImage }: Props) {
+export function PhoneCard({ phone, badge, imageLoading = "lazy" }: Props) {
   const storage =
     phone.minStorageGb === phone.maxStorageGb
       ? formatStorage(phone.minStorageGb)
@@ -23,7 +24,8 @@ export function PhoneCard({ phone, badge, preloadImage }: Props) {
           imageKey={phone.colors[0].imageKey}
           alt=""
           sizes="(min-width: 1280px) 280px, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
-          preload={preloadImage}
+          eager={imageLoading !== "lazy"}
+          highPriority={imageLoading === "high"}
           className="size-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
         />
         {badge && <div className="absolute left-2 top-2 right-2">{badge}</div>}

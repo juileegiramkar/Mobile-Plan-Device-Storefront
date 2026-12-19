@@ -1,0 +1,88 @@
+{
+  "measuredAt": "2026-12-19T07:09:40.149Z",
+  "baseUrl": "http://localhost:3000",
+  "runs": 5,
+  "cpuSlowdown": 4,
+  "benchmarkIndex": 2634,
+  "pages": {
+    "Home": {
+      "score": 100,
+      "lcpMs": 1067,
+      "fcpMs": 917,
+      "cls": 0,
+      "tbtMs": 65,
+      "benchmarkIndex": 3188,
+      "scores": [
+        98,
+        100,
+        99,
+        100,
+        100
+      ]
+    },
+    "Phone listing": {
+      "score": 98,
+      "lcpMs": 1069,
+      "fcpMs": 925,
+      "cls": 0,
+      "tbtMs": 72,
+      "benchmarkIndex": 2634,
+      "scores": [
+        97,
+        100,
+        100,
+        79,
+        98
+      ]
+    },
+    "Filtered listing": {
+      "score": 97,
+      "lcpMs": 1070,
+      "fcpMs": 923,
+      "cls": 0,
+      "tbtMs": 129,
+      "benchmarkIndex": 2473,
+      "scores": [
+        100,
+        95,
+        79,
+        97,
+        99
+      ]
+    },
+    "Phone detail": {
+      "score": 99,
+      "lcpMs": 1073,
+      "fcpMs": 918,
+      "cls": 0,
+      "tbtMs": 106,
+      "benchmarkIndex": 2600,
+      "scores": [
+        100,
+        86,
+        98,
+        99,
+        99
+      ]
+    },
+    "Plans": {
+      "score": 100,
+      "lcpMs": 765,
+      "fcpMs": 765,
+      "cls": 0,
+      "tbtMs": 41,
+      "benchmarkIndex": 3122,
+      "scores": [
+        98,
+        100,
+        100,
+        99,
+        100
+      ]
+    }
+  },
+  "interactions": {
+    "Filter listing": 128,
+    "Configure phone": 72
+  }
+}

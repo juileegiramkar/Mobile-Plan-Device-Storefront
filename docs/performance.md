@@ -1,0 +1,90 @@
+# Performance
+
+Lab measurements of production builds, taken back to back on the same machine,
+before and after the optimization work in this repository. Raw results are in
+[`perf/before.json`](../perf/before.json) and [`perf/after.json`](../perf/after.json).
+
+## How it was measured
+
+`npm run perf -- <label>` (see [`scripts/perf.ts`](../scripts/perf.ts)) against
+`npm run build && npm run start` with the seeded local database:
+
+- **Lighthouse 13, mobile preset**: emulated mid-range phone on slow 4G with
+  Lighthouse's default 4x CPU slowdown. Five runs per page; the table shows
+  the median.
+- **Interaction latency (INP proxy)**: Lighthouse cannot measure INP during a
+  page load, so a Playwright pass on a 412 px touch viewport with the same 4x
+  CPU slowdown opens the filter panel and applies two filters on `/phones`,
+  and picks colors, storage and payment on a phone page. It records the
+  slowest interaction (input to next paint), as INP does for a short session.
+  Three sessions; median shown.
+- Host Lighthouse `benchmarkIndex` was about 3,000 for both runs, the range the
+  4x default is calibrated for. On a slower or busy machine (one earlier
+  session measured about 450) the same builds show 3 to 5 times more blocking
+  time, so compare runs only when their `benchmarkIndex` is similar.
+
+These are lab numbers. After deploying, check field data (Vercel Speed
+Insights or PageSpeed Insights on the production URL) before quoting Core Web
+Vitals for real users.
+
+## Results
+
+Before: commit `93c214e`. After: the commit that adds this file.
+
+| Page | LCP before | LCP after | Score before | Score after | TBT before | TBT after | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home | 1.96 s | **1.07 s** | 99 | 100 | 39 ms | 65 ms | 0 → 0 |
+| Phone listing | 1.97 s | **1.07 s** | 99 | 98 | 41 ms | 72 ms | 0 → 0 |
+| Filtered listing | 1.99 s | **1.07 s** | 99 | 97 | 64 ms | 129 ms | 0 → 0 |
+| Phone detail | 1.17 s | 1.07 s | 99 | 99 | 102 ms | 106 ms | 0 → 0 |
+| Plans | 0.78 s | 0.77 s | 96 | 100 | 245 ms | 41 ms | 0 → 0 |
+
+| Interaction (4x CPU) | Before | After |
+| --- | ---: | ---: |
+| Open filters and apply two filters on `/phones` | 400 ms | **128 ms** |
+| Configure a phone (color, storage, payment) | 56 ms | 72 ms |
+
+What moved:
+
+- **LCP on image-led pages: about 2.0 s to 1.1 s.** The largest element on the
+  home page and the listings is an image that was lazy-loaded with no fetch
+  priority, so the browser found it late.
+- **Slowest interaction on the listing: 400 ms to 128 ms** (from "poor" to
+  "good" against the 200 ms INP threshold). Tapping a filter forced React to
+  hydrate the whole listing synchronously, and every click re-rendered all
+  ~60 filter inputs to show a pending state.
+- **CLS was already 0** and stayed there: every image has intrinsic
+  dimensions and skeletons match the final layout.
+- Scores were already high on this machine and stay at 97 to 100. Blocking
+  time moved within noise (the Plans baseline ran while the host's benchmark
+  briefly dropped to about 1,000); every page stays under 200 ms TBT.
+
+## What changed
+
+- **LCP images load first.** The home hero uses `preload`, `loading="eager"`
+  and `fetchPriority="high"`; the first two cards on a listing get
+  `fetchpriority="high"`, the first four load eagerly, and the rest stay lazy.
+- **Smaller images.** The image optimizer serves AVIF (WebP fallback) at
+  quality 60 with phone-first breakpoints (390–1600 px instead of up to
+  3840 px). A card image on a phone is about 4 KB. Optimized images are
+  cached for 30 days.
+- **No client component per product card.** Cards use `getImageProps` and a
+  plain `<img>` instead of `<Image>`, so a 24-card grid adds no client
+  components to hydrate.
+- **Separate hydration boundaries.** The filter column and the results on
+  `/phones` are separate `<Suspense>` boundaries, so React hydrates them
+  independently and an early tap on a filter only waits for the filter panel.
+- **Thin client boundary for filters.** The filter fieldsets are server
+  components inside a small client `FilterForm`; the pending state re-renders
+  only the form element, not every checkbox.
+
+Already in place before this work, and kept: static shells for every page
+(Cache Components and Partial Prerendering) served from the CDN, cached
+catalog and promotion queries, streaming of request-specific parts through
+`<Suspense>`, a proxy limited to `/plans` and `/admin`, and self-hosted fonts.
+
+## Tried and reverted
+
+- **`experimental.inlineCss`.** It removes the stylesheet request, but Next.js
+  also copies the 40 KB stylesheet into the inline RSC payload, so every HTML
+  response grew and FCP got worse on all five pages in a test run. Left off.
