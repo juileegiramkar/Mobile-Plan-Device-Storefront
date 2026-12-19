@@ -15,7 +15,9 @@
     "db:studio": "drizzle-kit studio",
     "data:import": "tsx scripts/import-phones.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
