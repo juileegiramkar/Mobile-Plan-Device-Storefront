@@ -4,6 +4,7 @@ import {
   SCREEN_SIZES,
   STORAGE_OPTIONS,
   YEAR_OPTIONS,
+  phonesHref,
   type PhoneFilters,
 } from "@/lib/catalog/filters";
 import { formatStorage } from "@/lib/format";
@@ -51,7 +52,7 @@ export function FilterPanel({ filters, brands, formId }: Props) {
   const restSelected = rest.some((b) => filters.brands.includes(b.slug));
 
   return (
-    <FilterForm formId={formId}>
+    <FilterForm formId={formId} renderedHref={phonesHref({ ...filters, page: 1 })}>
       <Fieldset legend="Brand">
         {top.map((b) => (
           <Check key={b.slug} name="brand" value={b.slug} label={`${b.name} (${b.count})`} checked={filters.brands.includes(b.slug)} />
