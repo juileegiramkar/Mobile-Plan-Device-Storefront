@@ -1,36 +1,166 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aster Mobile: plan and device storefront
 
-## Getting Started
+A full shopping experience for a mobile carrier, built with Next.js, React,
+TypeScript, Tailwind CSS and PostgreSQL: plan comparison, a phone catalog with
+filters over real specifications for 1,255 phones, promotion banners, a cart
+that prices bundles on the server, and checkout.
 
-First, run the development server:
+Aster Mobile is a fictional carrier. No real orders are placed and no payment
+details are collected.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- **Phone catalog.** 1,255 Android and iOS phones (2018–2021) with real specs
+  from an open GSMArena dataset. Filter by brand, price, storage, RAM, 5G, OS,
+  screen size, battery and year; search; sort; paginate. Filters live in the
+  URL and work without JavaScript (plain GET form).
+- **Phone pages.** Color, storage and payment pickers, a plan picker, full
+  specifications, live deals and similar phones. The 60 most popular are
+  prerendered at build time; the rest render on first request.
+- **Plan comparison.** Four plans, in two layouts (cards and a side-by-side
+  table) that are A/B tested.
+- **Promotions engine.** Configurable rules stored in Postgres: bundle deals,
+  limited-time discounts, bring-your-own-phone credits, multi-line discounts
+  and activation offers. Each has zod-validated conditions and rewards,
+  start/end dates, priority, stacking rules and an optional feature flag.
+  Pricing is a pure function (`src/lib/promotions/engine.ts`) with unit tests.
+- **Feature flags.** On/off plus percentage rollouts, bucketed by a stable hash
+  of the visitor id. Toggled from `/admin`; cached pages update immediately.
+- **A/B test.** The proxy assigns each visitor a sticky plan layout and
+  rewrites `/plans` to one of two prerendered pages. Exposures and conversions
+  (plan added to cart, order placed) are logged; `/admin` shows conversion
+  rates, lift and a two-proportion z-test.
+- **Cart and checkout.** Server actions with zod validation. Every price is
+  computed on the server from the database; the page never sends totals.
+  Orders store a snapshot of what was bought and the promotions applied.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components, Partial Prerendering, Turbopack),
+React 19, TypeScript, Tailwind CSS 4, PostgreSQL 17 with Drizzle ORM, zod,
+Vitest, Playwright, Lighthouse. Deploys to Vercel with Neon or Vercel Postgres.
+
+## How it is built
+
+**Rendering.** Cache Components (`cacheComponents: true`) makes every page a
+static shell, prerendered at build and served from the CDN, with dynamic holes
+in `<Suspense>`. Catalog, plan and promotion queries are cached with
+`"use cache"`, `cacheLife` and `cacheTag`; admin changes call `updateTag` so
+the next request sees them. Only what depends on the request (the cart badge,
+search results for a URL, the cart itself) streams in.
+
+**Images.** Product renders are generated at build time (`npm run images`,
+sharp) and served through the Next.js image optimizer as AVIF or WebP with
+phone-sized breakpoints. The LCP image on each page loads eagerly with
+`fetchpriority="high"`; everything below the fold loads lazily. Product grids
+use `getImageProps` and a plain `<img>`, so no client component per card.
+
+**Client JavaScript.** Most components are server components. Client
+components are small leaves: the filter form wrapper, the phone configurator,
+submit buttons and the exposure beacon. The listing hydrates the filter column
+and the results as separate Suspense boundaries, so a tap on a filter does not
+wait for 24 product cards to hydrate.
+
+**Proxy.** `src/proxy.ts` runs only on `/plans` and `/admin`: it assigns the
+experiment layout and guards the admin with Basic auth. Every other page is
+served straight from the cache.
+
+```
+src/
+  app/                 routes: /, /phones, /phones/[slug], /plans, /deals,
+                       /cart, /checkout, /orders/[id], /admin, /api/events
+  components/          catalog, plans, cart, checkout, promotions, layout
+  db/                  Drizzle schema, client, seed data
+  lib/
+    catalog/           dataset parsing, filters, queries
+    promotions/        rule schema, pricing engine, queries
+    flags/             flag evaluation and bucketing
+    experiments/       layout assignment, event logging, z-test
+    cart/ checkout/    server actions, queries, pricing
+    admin/             auth, queries, actions
+  proxy.ts             A/B assignment and admin auth
+scripts/               data import, seed, migrations, image generation, perf
+e2e/                   Playwright tests
+data/                  phone dataset (GPL-3.0, see data/README.md)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requires Node.js 20.9 or later and Docker (for Postgres).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local
+npm run db:up        # Postgres 17 on localhost:5433
+npm run db:setup     # migrations + seed (phones, plans, promotions, flags)
+npm run dev          # http://localhost:3000
+```
 
-## Learn More
+`/admin` is open in development. Set `ADMIN_PASSWORD` to require Basic auth
+(user `admin`); in production it returns 404 without one.
 
-To learn more about Next.js, take a look at the following resources:
+| Script | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js dev server, production build, production server |
+| `npm run lint` / `typecheck` | ESLint; route type generation and `tsc` |
+| `npm test` | Unit tests (Vitest): parsing, filters, pricing engine, flags, experiment stats, admin auth |
+| `npm run test:e2e` | Playwright against a production build (run `npm run build` first) |
+| `npm run perf -- <label>` | Lighthouse and interaction timings against a running build, saved to `perf/<label>.json` |
+| `npm run db:setup` | Apply migrations and seed; `npm run db:seed -- --all` also clears orders and experiment events |
+| `npm run data:import` | Rebuild `data/phones.json` from the pinned source dataset |
+| `npm run images` | Generate product renders into `public/generated` (runs before dev and build) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Unit:** `npm test` covers the parts with logic: dataset parsing, URL
+  filters, promotion pricing (stacking, caps, monthly spreading, flags,
+  dates), flag bucketing, experiment assignment and the z-test.
+- **End to end:** `npx playwright test` runs on desktop and mobile (Pixel 7)
+  viewports: the full checkout from listing to order confirmation, server
+  repricing when a plan changes, bring-your-own-phone, checkout validation,
+  filters and search, the A/B assignment and admin auth. Use
+  `PW_CHANNEL=msedge` or `chrome` to run with an installed browser.
 
-## Deploy on Vercel
+## Performance
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Measured with `npm run perf` (Lighthouse mobile preset with 4x CPU slowdown,
+median of 5 runs, plus a throttled Playwright pass for interaction latency) on
+production builds before and after the optimization work:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| | Before | After |
+| --- | ---: | ---: |
+| LCP, home and phone listing | 1.96 s | 1.07 s |
+| Slowest interaction, filtering the listing (INP proxy) | 400 ms | 128 ms |
+| CLS, all pages | 0 | 0 |
+| Lighthouse performance score, 5 pages | 96–99 | 97–100 |
+
+These are lab numbers from one machine. Method, every page, and what changed:
+[docs/performance.md](docs/performance.md). CI runs the same script on every
+push and posts a summary on the workflow run.
+
+## Deploying to Vercel
+
+1. Create a Postgres database (Neon or Vercel Postgres) and copy its pooled
+   connection string.
+2. Import the GitHub repo in Vercel. Set `DATABASE_URL`, and optionally
+   `ADMIN_PASSWORD` and `PLAN_LAYOUT_EXPERIMENT` (`on`, `off`, `cards` or
+   `table`).
+3. Apply migrations and seed once: `DATABASE_URL=<url> npm run db:setup`.
+4. Every pull request then gets a preview deployment. When it is ready,
+   `.github/workflows/preview-e2e.yml` runs the Playwright suite against the
+   preview URL. If Deployment Protection is on, add a
+   `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret.
+
+## Working on it
+
+Issues use the templates in `.github/ISSUE_TEMPLATE`; pull requests use
+`.github/pull_request_template.md`. CI (`.github/workflows/ci.yml`) runs lint,
+type checks and unit tests, the Playwright suite against a production build
+with a real Postgres service, and the lab performance check. Protect `main` by
+requiring the `checks` and `e2e` jobs.
+
+## License
+
+Code: MIT (see `LICENSE`). Phone data in `data/`: GPL-3.0, derived from
+[ilyasozkurt/mobilephone-brands-and-models](https://github.com/ilyasozkurt/mobilephone-brands-and-models);
+see `data/README.md`.
