@@ -7,8 +7,10 @@ import { Pagination } from "@/components/catalog/pagination";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
 import { PhoneGridSkeleton } from "@/components/catalog/phone-grid-skeleton";
 import { SortSelect } from "@/components/catalog/sort-select";
+import { phoneBadges } from "@/components/promotions/badges";
 import { activeFilterCount, parseFilters, phonesHref } from "@/lib/catalog/filters";
 import { getFacets, searchPhones } from "@/lib/catalog/queries";
+import { getStorefrontPromotions } from "@/lib/promotions/queries";
 
 export const metadata: Metadata = {
   title: "Phones",
@@ -30,7 +32,11 @@ export default function PhonesPage({ searchParams }: PageProps<"/phones">) {
 
 async function Listing({ searchParams }: Pick<PageProps<"/phones">, "searchParams">) {
   const filters = parseFilters(await searchParams);
-  const [result, facets] = await Promise.all([searchPhones(filters), getFacets()]);
+  const [result, facets, { live }] = await Promise.all([
+    searchPhones(filters),
+    getFacets(),
+    getStorefrontPromotions(),
+  ]);
   const brandNames = new Map(facets.brands.map((b) => [b.slug, b.name]));
   const filterCount = activeFilterCount(filters);
   // Remount uncontrolled inputs whenever the URL changes.
@@ -78,7 +84,7 @@ async function Listing({ searchParams }: Pick<PageProps<"/phones">, "searchParam
 
         <div className="mt-6">
           {result.items.length > 0 ? (
-            <PhoneGrid phones={result.items} />
+            <PhoneGrid phones={result.items} badgeFor={phoneBadges(live)} />
           ) : (
             <div className="rounded-2xl border border-dashed border-line p-10 text-center">
               <p className="font-semibold">No phones match these filters.</p>

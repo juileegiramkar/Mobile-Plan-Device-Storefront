@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
+import { phoneBadges } from "@/components/promotions/badges";
+import { PromoCards } from "@/components/promotions/promo-cards";
 import { getFeaturedPhones } from "@/lib/catalog/queries";
+import { getStorefrontPromotions } from "@/lib/promotions/queries";
 import heroImage from "../../public/generated/hero.png";
 
 export default async function HomePage() {
-  const featured = await getFeaturedPhones(8);
+  const [featured, { live, banners }] = await Promise.all([getFeaturedPhones(8), getStorefrontPromotions()]);
 
   return (
     <>
@@ -47,6 +50,18 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {banners.length > 0 && (
+        <section className="container-page pt-14" aria-labelledby="deals-heading">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 id="deals-heading" className="text-2xl font-semibold tracking-tight">This week&apos;s deals</h2>
+            <Link href="/deals" className="text-sm font-semibold text-brand-600 hover:underline">
+              All deals
+            </Link>
+          </div>
+          <PromoCards promotions={banners.slice(0, 3)} />
+        </section>
+      )}
+
       <section className="container-page py-14">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
@@ -57,7 +72,7 @@ export default async function HomePage() {
             See all phones
           </Link>
         </div>
-        <PhoneGrid phones={featured} />
+        <PhoneGrid phones={featured} badgeFor={phoneBadges(live)} />
       </section>
 
       <section className="container-page">

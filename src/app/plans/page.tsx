@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlanCards } from "@/components/plans/plan-cards";
+import { planDeals } from "@/components/promotions/badges";
 import { getPlans } from "@/lib/plans/queries";
+import { getStorefrontPromotions } from "@/lib/promotions/queries";
 
 export const metadata: Metadata = {
   title: "Compare plans",
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PlansPage() {
-  const plans = await getPlans();
+  const [plans, { live }] = await Promise.all([getPlans(), getStorefrontPromotions()]);
 
   return (
     <div className="container-page py-10">
@@ -22,6 +24,7 @@ export default async function PlansPage() {
       <div className="mt-10">
         <PlanCards
           plans={plans}
+          dealFor={planDeals(live)}
           actions={(plan) => (
             <Link
               href="/phones"

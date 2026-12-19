@@ -244,20 +244,28 @@ export function priceCart(lines: CartLineInput[], rules: PromotionRule[], ctx: E
 }
 
 /**
- * Live device promotions a phone could get, best first, ignoring plan and
- * payment conditions. Used for badges and the "Deals on this phone" list.
+ * Device promotions a phone could get, best first, ignoring plan and payment
+ * conditions. Expects rules that are already live; used for badges.
  */
-export function dealsForDevice(device: LineDevice, rules: PromotionRule[], ctx: EngineContext) {
-  return rules
-    .filter((r) => isLive(r, ctx) && r.reward.target === "device" && deviceMatches({ ...r.conditions, requiresPayment: undefined }, device))
+export function matchDeviceDeals(device: LineDevice, liveRules: PromotionRule[]) {
+  return liveRules
+    .filter((r) => r.reward.target === "device" && deviceMatches(r.conditions, device))
     .map((rule) => ({ rule, amountCents: rewardAmount(rule.reward, { id: 0, device, payment: "full", plan: null }) }))
     .sort((a, b) => b.amountCents - a.amountCents || byPriority(a.rule, b.rule));
 }
 
-/** Live plan credits a plan could get (bring-your-own-phone, multi-line). */
-export function dealsForPlan(planSlug: string, rules: PromotionRule[], ctx: EngineContext) {
-  return rules
-    .filter((r) => isLive(r, ctx) && r.reward.target === "plan")
+/** Plan credits (bring-your-own-phone, multi-line) a plan could get. Expects live rules. */
+export function matchPlanDeals(planSlug: string, liveRules: PromotionRule[]) {
+  return liveRules
+    .filter((r) => r.reward.target === "plan")
     .filter((r) => !r.conditions.planSlugs || r.conditions.planSlugs.includes(planSlug))
     .sort(byPriority);
+}
+
+export function dealsForDevice(device: LineDevice, rules: PromotionRule[], ctx: EngineContext) {
+  return matchDeviceDeals(device, rules.filter((r) => isLive(r, ctx)));
+}
+
+export function dealsForPlan(planSlug: string, rules: PromotionRule[], ctx: EngineContext) {
+  return matchPlanDeals(planSlug, rules.filter((r) => isLive(r, ctx)));
 }

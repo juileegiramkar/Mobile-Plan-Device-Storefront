@@ -139,7 +139,7 @@ export function promotionSeed(now = new Date()): PromotionSeed[] {
       title: "$200 off a 5G phone with Unlimited Plus or Premium",
       description:
         "Pair any 5G phone over $400 with Unlimited Plus or Unlimited Premium and get $200 off the phone.",
-      badge: "$200 off with Unlimited Plus",
+      badge: "$200 off 5G bundle",
       terms:
         "New line required. Discount applied at checkout, or as bill credits over 24 months on monthly payments.",
       conditions: { requires5g: true, deviceMinPriceCents: 40000, planSlugs: ["unlimited-plus", "unlimited-premium"] },

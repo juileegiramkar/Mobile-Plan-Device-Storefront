@@ -6,6 +6,9 @@ import { PhoneConfigurator } from "@/components/catalog/phone-configurator";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
 import { getPhone, getSimilarPhones, getTopPhoneSlugs, type PhoneDetail } from "@/lib/catalog/queries";
 import { formatPrice, formatRam, monthlyInstallment } from "@/lib/format";
+import { matchDeviceDeals } from "@/lib/promotions/engine";
+import { formatEnds } from "@/lib/promotions/links";
+import { getStorefrontPromotions, type StorefrontPromotion } from "@/lib/promotions/queries";
 
 /** The most popular phones are prerendered; the rest render on first visit. */
 export async function generateStaticParams() {
@@ -59,12 +62,40 @@ function Highlights({ phone }: { phone: PhoneDetail }) {
   );
 }
 
+function DealsBox({ deals }: { deals: StorefrontPromotion[] }) {
+  if (deals.length === 0) return null;
+  return (
+    <section aria-label="Deals on this phone" className="rounded-2xl border border-accent-500/30 bg-accent-100/50 p-4">
+      <h2 className="text-sm font-semibold">Deals on this phone</h2>
+      <ul className="mt-2 space-y-2 text-sm">
+        {deals.map((deal) => (
+          <li key={deal.slug}>
+            <span className="font-medium">{deal.title}</span>
+            {deal.endsAt && <span className="text-muted"> · {formatEnds(deal.endsAt)}</span>}
+            <p className="text-xs text-muted">{deal.terms}</p>
+          </li>
+        ))}
+      </ul>
+      {deals.length > 1 && (
+        <p className="mt-2 text-xs text-muted">Phone discounts don&apos;t combine; your cart applies the best one.</p>
+      )}
+    </section>
+  );
+}
+
 async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "params">) {
   const { slug } = await params;
   const phone = await getPhone(slug);
   if (!phone) notFound();
 
-  const similar = await getSimilarPhones(phone.id, phone.brandId, phone.basePriceCents);
+  const [similar, { live }] = await Promise.all([
+    getSimilarPhones(phone.id, phone.brandId, phone.basePriceCents),
+    getStorefrontPromotions(),
+  ]);
+  const deals = matchDeviceDeals(
+    { brandSlug: phone.brandSlug, has5g: phone.has5g, priceCents: phone.basePriceCents },
+    live,
+  ).map((d) => d.rule as StorefrontPromotion);
   const released = phone.releaseDate
     ? new Date(`${phone.releaseDate}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
     : String(phone.releaseYear);
@@ -103,6 +134,7 @@ async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "param
         }
       >
         <div className="space-y-4 border-t border-line pt-6">
+          <DealsBox deals={deals} />
           <Highlights phone={phone} />
         </div>
       </PhoneConfigurator>
