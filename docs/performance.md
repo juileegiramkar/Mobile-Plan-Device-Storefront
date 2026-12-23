@@ -88,3 +88,20 @@ catalog and promotion queries, streaming of request-specific parts through
 - **`experimental.inlineCss`.** It removes the stylesheet request, but Next.js
   also copies the 40 KB stylesheet into the inline RSC payload, so every HTML
   response grew and FCP got worse on all five pages in a test run. Left off.
+
+## Field data
+
+Lab numbers say what a page can do on one machine; field numbers say what
+visitors actually get. Two sources:
+
+- **`/admin`, Real-user Core Web Vitals.** The site's own recorder
+  (`src/components/vitals/vitals-reporter.tsx`) sends every page load's LCP,
+  INP, CLS, FCP and TTFB to `/api/vitals`. The dashboard shows the 75th
+  percentile per route and per device class over 28 days, with sample counts.
+  Treat cells with fewer than about 50 samples as noisy.
+- **Vercel Speed Insights.** On the free tier it shows one overall Real
+  Experience Score rather than each metric.
+
+Both count real browsers only. Generating traffic with scripts or headless
+browsers would only turn lab data into fake field data, so the recorder and
+the endpoint drop automated browsers and crawlers.

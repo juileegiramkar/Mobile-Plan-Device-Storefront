@@ -36,6 +36,11 @@ details are collected.
 - **Cart and checkout.** Server actions with zod validation. Every price is
   computed on the server from the database; the page never sends totals.
   Orders store a snapshot of what was bought and the promotions applied.
+- **Real-user monitoring.** Each page load sends its LCP, INP, CLS, FCP and
+  TTFB to `/api/vitals`, which stores them in Postgres by route and device
+  class (no visitor id, IP or user agent). `/admin` shows the 75th percentile
+  per page over 28 days, the way Google scores Core Web Vitals. Crawlers and
+  automated browsers (tests, Lighthouse) are not counted.
 
 ## Stack
 
@@ -140,6 +145,9 @@ production builds before and after the optimization work:
 These are lab numbers from one machine. Method, every page, and what changed:
 [docs/performance.md](docs/performance.md). CI runs the same script on every
 push and posts a summary on the workflow run.
+
+Field numbers from real visitors are on `/admin` (see Real-user monitoring
+above) and, as an overall score, in Vercel Speed Insights.
 
 ## Deploying to Vercel
 

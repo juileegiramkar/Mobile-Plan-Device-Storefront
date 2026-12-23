@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PromoStrip } from "@/components/promotions/promo-strip";
+import { VitalsReporter } from "@/components/vitals/vitals-reporter";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -47,8 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        {/* Real-user Core Web Vitals, reported to Vercel Speed Insights. */}
+        {/* Real-user Core Web Vitals: Vercel Speed Insights, and our own per-metric store for /admin. */}
         <SpeedInsights />
+        <VitalsReporter />
       </body>
     </html>
   );
