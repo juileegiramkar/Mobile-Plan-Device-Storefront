@@ -4,18 +4,27 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PromoStrip } from "@/components/promotions/promo-strip";
+import { SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const description =
+  "Compare 1,200+ phones by real specs, pick a plan, and check out in minutes. A demo storefront for a fictional carrier.";
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: {
     default: "Aster Mobile: phones and unlimited plans",
     template: "%s | Aster Mobile",
   },
-  description:
-    "Compare 1,200+ phones by real specs, pick a plan, and check out in minutes. A demo storefront for a fictional carrier.",
+  description,
+  // Link previews (LinkedIn, Slack, iMessage, X). Pages inherit these and
+  // Next.js fills og:title and og:description from each page's own metadata;
+  // the image comes from opengraph-image.tsx files.
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
