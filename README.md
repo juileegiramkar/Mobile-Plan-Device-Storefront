@@ -17,6 +17,9 @@ details are collected.
 - **Phone pages.** Color, storage and payment pickers, a plan picker, full
   specifications, live deals and similar phones. The 60 most popular are
   prerendered at build time; the rest render on first request.
+- **Link previews.** Open Graph and Twitter card tags on every page, with
+  preview images rendered by `next/og`: one for the site and one per phone
+  showing its name, price and key specs.
 - **Plan comparison.** Four plans, in two layouts (cards and a side-by-side
   table) that are A/B tested.
 - **Promotions engine.** Configurable rules stored in Postgres: bundle deals,
@@ -160,9 +163,16 @@ above) and, as an overall score, in Vercel Speed Insights.
    applies migrations and seeds the catalog only when the database is empty,
    so admin changes survive redeploys.
 5. Every pull request then gets a preview deployment. When it is ready,
+   Vercel sends a `vercel.deployment.success` repository dispatch event and
    `.github/workflows/preview-e2e.yml` runs the Playwright suite against the
-   preview URL. If Deployment Protection is on, add a
-   `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret.
+   preview URL. The result appears on the pull request as the
+   "E2E on Vercel preview" status.
+   - Previews sit behind Vercel Authentication by default. Generate a secret
+     under **Settings → Deployment Protection → Protection Bypass for
+     Automation** and save it as the `VERCEL_AUTOMATION_BYPASS_SECRET`
+     repository secret (`gh secret set VERCEL_AUTOMATION_BYPASS_SECRET`).
+   - The suite places test orders, so turn on Neon's preview branching to keep
+     them, and each preview's migrations, out of the production database.
 
 ## Working on it
 
