@@ -253,3 +253,34 @@ export const experimentEvents = pgTable(
     index("experiment_events_variant_idx").on(t.experimentKey, t.variant, t.event),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Real-user Core Web Vitals
+// ---------------------------------------------------------------------------
+
+/**
+ * One metric from one real page load, sent by the browser. No visitor id,
+ * IP address or user agent is stored.
+ */
+export const webVitals = pgTable(
+  "web_vitals",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    /** web-vitals' id for this metric on this page load; drops repeat sends. */
+    reportId: text("report_id").notNull(),
+    /** LCP | INP | CLS | FCP | TTFB */
+    name: text("name").notNull(),
+    /** Milliseconds, except CLS, which is a unitless score. */
+    value: real("value").notNull(),
+    /** Route pattern, e.g. /phones/[slug]. */
+    route: text("route").notNull(),
+    /** mobile | desktop, from the viewport width. */
+    device: text("device").notNull(),
+    navigationType: text("navigation_type"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("web_vitals_report_unique").on(t.reportId),
+    index("web_vitals_created_idx").on(t.createdAt),
+  ],
+);
