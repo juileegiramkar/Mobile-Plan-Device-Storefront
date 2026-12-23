@@ -1,23 +1,51 @@
 name: E2E on preview deployment
 
-# Vercel posts a deployment status for every preview it builds. Once one
-# succeeds, run the Playwright suite against that preview URL.
+# Vercel sends a repository_dispatch event when a deployment finishes. GitHub
+# only starts this workflow from the default branch, so edits here take effect
+# once merged; to try a change first, run it by hand (workflow_dispatch).
 on:
-  deployment_status:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Deployment URL to test
+        required: true
+      ref:
+        description: Branch or commit to take the tests from
+        default: main
+
+permissions:
+  contents: read
+  # Reports the result on the deployed commit, so it shows on the pull request.
+  statuses: write
 
 jobs:
   e2e:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Preview'
+    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.environment == 'preview'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      E2E_BASE_URL: ${{ github.event.deployment_status.environment_url }}
-      # Set in repo secrets if Vercel Deployment Protection is on.
+      DEPLOYMENT_URL: ${{ github.event.client_payload.url || inputs.url }}
+      SHA: ${{ github.event.client_payload.git.sha }}
+      # Generated under Vercel > Settings > Deployment Protection > Protection
+      # Bypass for Automation; previews are behind Vercel Authentication.
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.deployment.sha }}
+          ref: ${{ github.event.client_payload.git.sha || inputs.ref }}
+      - name: Resolve the deployment URL
+        run: |
+          case "$DEPLOYMENT_URL" in http*) url="$DEPLOYMENT_URL" ;; *) url="https://$DEPLOYMENT_URL" ;; esac
+          echo "E2E_BASE_URL=$url" >> "$GITHUB_ENV"
+      - name: Mark the commit as pending
+        if: env.SHA != ''
+        run: >
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending
+          -f context="E2E on Vercel preview" -f target_url="$RUN_URL" -f description="Playwright is running"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -25,6 +53,13 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      - name: Report the result on the commit
+        if: always() && env.SHA != ''
+        run: >
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA"
+          -f state=${{ job.status == 'success' && 'success' || 'failure' }}
+          -f context="E2E on Vercel preview" -f target_url="$RUN_URL"
+          -f description="Playwright against the preview: ${{ job.status }}"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
