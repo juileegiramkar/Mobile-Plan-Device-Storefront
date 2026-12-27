@@ -47,6 +47,11 @@ test.describe("checkout", () => {
     // The bundle needs Unlimited Plus or Premium, so it drops off.
     await expect(page.locator('[data-promo="holiday-5g-bundle"]')).toHaveCount(0);
     await expect(summaryAmount(page, "Monthly")).not.toHaveText(before);
+    // The select keeps showing what was picked, and a phone can go without a plan.
+    const planSelect = page.getByTestId("cart-line").getByLabel("Plan");
+    await expect(planSelect.locator("option:checked")).toHaveText("Unlimited Starter ($55/mo)");
+    await planSelect.selectOption({ label: "No plan (phone only)" });
+    await expect(summaryAmount(page, "Monthly")).toHaveText(/^\$26\.25/);
   });
 
   test("choices stay when a phone does not fit in the cart", async ({ page }) => {

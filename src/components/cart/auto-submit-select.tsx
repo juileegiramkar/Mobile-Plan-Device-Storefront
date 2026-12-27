@@ -1,32 +1,38 @@
 "use client";
 
+import { SelectField, type SelectFieldProps } from "@aster/react";
 import { useFormStatus } from "react-dom";
 
-type Props = {
-  name: string;
-  label: string;
-  defaultValue: string;
-  children: React.ReactNode;
+type FieldProps = Pick<SelectFieldProps, "name" | "label" | "options" | "defaultValue" | "required">;
+
+type Props = FieldProps & {
+  action: (formData: FormData) => Promise<void>;
+  lineId: number;
+  className?: string;
 };
 
-/** A select that submits its form on change; a no-JS fallback button is kept for keyboard users. */
-export function AutoSubmitSelect({ name, label, defaultValue, children }: Props) {
+/** Changes one setting of a cart line as soon as it is picked; without JavaScript a button does. */
+export function AutoSubmitSelect({ action, lineId, className, ...field }: Props) {
+  return (
+    // React resets a form after its action, which would show the old choice again.
+    <form action={action} onReset={(event) => event.preventDefault()} className={className}>
+      <input type="hidden" name="lineId" value={lineId} />
+      <Select {...field} />
+      <noscript>
+        <button type="submit" className="mt-1 text-sm font-medium text-link">Update</button>
+      </noscript>
+    </form>
+  );
+}
+
+function Select(field: FieldProps) {
   const { pending } = useFormStatus();
   return (
-    <label className="flex items-center gap-2">
-      <span className="text-muted">{label}</span>
-      <select
-        name={name}
-        defaultValue={defaultValue}
-        disabled={pending}
-        onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="rounded-lg border border-line bg-raised px-2 py-1.5 font-medium disabled:opacity-60"
-      >
-        {children}
-      </select>
-      <noscript>
-        <button type="submit" className="text-link">Update</button>
-      </noscript>
-    </label>
+    <SelectField
+      {...field}
+      // Not disabled while saving: that would drop keyboard focus.
+      className={pending ? "opacity-60" : undefined}
+      onChange={(event) => event.currentTarget.form?.requestSubmit()}
+    />
   );
 }
