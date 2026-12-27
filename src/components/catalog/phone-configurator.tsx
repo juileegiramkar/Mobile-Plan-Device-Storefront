@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup } from "@aster/react";
 import { useState } from "react";
 import type { DeviceColor } from "@/db/schema";
 import { INSTALLMENT_MONTHS, formatPrice, formatRam, formatStorage, monthlyInstallment } from "@/lib/format";
@@ -16,31 +17,6 @@ type Props = {
   /** Rendered under the price summary, e.g. the plan picker and add-to-cart button. */
   children?: React.ReactNode;
 };
-
-function Option({
-  name,
-  value,
-  checked,
-  onChange,
-  children,
-}: {
-  name: string;
-  value: string;
-  checked: boolean;
-  onChange: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <label
-      className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm transition-colors ${
-        checked ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-line hover:border-ink/40"
-      }`}
-    >
-      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
-      {children}
-    </label>
-  );
-}
 
 export function PhoneConfigurator({ name, colors, variants, header, children }: Props) {
   const [colorIndex, setColorIndex] = useState(0);
@@ -71,7 +47,7 @@ export function PhoneConfigurator({ name, colors, variants, header, children }: 
         <input type="hidden" name="payment" value={payment} />
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">
+          <legend className="mb-2 text-sm font-medium">
             Color: <span className="font-normal text-muted">{color.name}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -95,40 +71,39 @@ export function PhoneConfigurator({ name, colors, variants, header, children }: 
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Storage</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {variants.map((v) => (
-              <Option key={v.id} name="variantChoice" value={String(v.id)} checked={v.id === variant.id} onChange={() => setVariantId(v.id)}>
-                <span>
-                  <span className="font-semibold">{formatStorage(v.storageGb)}</span>
-                  <span className="block text-xs text-muted">{formatRam(v.ramGb)} RAM</span>
-                </span>
-                <span className="font-medium">{formatPrice(v.priceCents)}</span>
-              </Option>
-            ))}
-          </div>
-        </fieldset>
+        <RadioGroup
+          legend="Storage"
+          name="variantChoice"
+          value={String(variant.id)}
+          onValueChange={(id) => setVariantId(Number(id))}
+          options={variants.map((v) => ({
+            value: String(v.id),
+            label: formatStorage(v.storageGb),
+            hint: `${formatRam(v.ramGb)} RAM`,
+            aside: formatPrice(v.priceCents),
+          }))}
+        />
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Payment</legend>
-          <div className="grid gap-2">
-            <Option name="paymentChoice" value="monthly" checked={payment === "monthly"} onChange={() => setPayment("monthly")}>
-              <span>
-                <span className="font-semibold">Pay monthly</span>
-                <span className="block text-xs text-muted">$0 down, 0% APR for {INSTALLMENT_MONTHS} months</span>
-              </span>
-              <span className="font-medium">{formatPrice(monthlyInstallment(variant.priceCents))}/mo</span>
-            </Option>
-            <Option name="paymentChoice" value="full" checked={payment === "full"} onChange={() => setPayment("full")}>
-              <span>
-                <span className="font-semibold">Pay in full</span>
-                <span className="block text-xs text-muted">One payment at checkout</span>
-              </span>
-              <span className="font-medium">{formatPrice(variant.priceCents)}</span>
-            </Option>
-          </div>
-        </fieldset>
+        <RadioGroup
+          legend="Payment"
+          name="paymentChoice"
+          value={payment}
+          onValueChange={(value) => setPayment(value === "full" ? "full" : "monthly")}
+          options={[
+            {
+              value: "monthly",
+              label: "Pay monthly",
+              hint: `$0 down, 0% APR for ${INSTALLMENT_MONTHS} months`,
+              aside: `${formatPrice(monthlyInstallment(variant.priceCents))}/mo`,
+            },
+            {
+              value: "full",
+              label: "Pay in full",
+              hint: "One payment at checkout",
+              aside: formatPrice(variant.priceCents),
+            },
+          ]}
+        />
 
         {children}
       </div>
