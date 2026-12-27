@@ -49,6 +49,23 @@ test.describe("checkout", () => {
     await expect(page.getByTestId("monthly")).not.toHaveText(before);
   });
 
+  test("choices stay when a phone does not fit in the cart", async ({ page }) => {
+    const add = page.getByRole("button", { name: "Add to cart" });
+    for (let line = 1; line <= 5; line++) {
+      await page.goto("/phones/google-pixel-5");
+      await add.click();
+      await expect(page.getByTestId("cart-line")).toHaveCount(line);
+    }
+    await page.goto("/phones/google-pixel-5");
+    await page.getByRole("radio", { name: /Pay in full/ }).check();
+    await page.getByRole("radio", { name: /Unlimited Premium/ }).check();
+    await add.click();
+
+    await expect(page.getByText(/can hold up to/)).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Pay in full/ })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /Unlimited Premium/ })).toBeChecked();
+  });
+
   test("bring your own phone gets the BYOP credit and costs nothing today", async ({ page }) => {
     await page.goto("/plans?variant=cards");
     const plan = page.locator("li", { has: page.getByRole("heading", { name: "Unlimited Plus" }) });
