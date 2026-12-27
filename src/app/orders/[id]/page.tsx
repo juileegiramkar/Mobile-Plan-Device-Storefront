@@ -70,7 +70,7 @@ async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
         </div>
       </dl>
 
-      <Link href="/phones" className="mt-8 inline-block font-semibold text-brand-600 hover:underline">
+      <Link href="/phones" className="mt-8 inline-block font-semibold text-link hover:underline">
         Keep shopping
       </Link>
     </div>

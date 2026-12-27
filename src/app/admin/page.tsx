@@ -49,8 +49,8 @@ async function Dashboard() {
         <p className="mt-1 text-sm text-muted">
           Cards (control) vs. comparison table, split 50/50 by visitor.{" "}
           {mode === "on" ? "Running." : `Not running: PLAN_LAYOUT_EXPERIMENT is "${mode}".`} Preview a layout with{" "}
-          <a className="text-brand-600 underline" href="/plans?variant=cards">?variant=cards</a> or{" "}
-          <a className="text-brand-600 underline" href="/plans?variant=table">?variant=table</a>.
+          <a className="text-link underline" href="/plans?variant=cards">?variant=cards</a> or{" "}
+          <a className="text-link underline" href="/plans?variant=table">?variant=table</a>.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left text-sm" data-testid="experiment-results">
@@ -106,7 +106,7 @@ async function Dashboard() {
                   <p className="text-sm text-muted">{flag.description}</p>
                 </div>
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="enabled" defaultChecked={flag.enabled} className="size-4 accent-brand-600" />
+                  <input type="checkbox" name="enabled" defaultChecked={flag.enabled} className="size-4 accent-brand" />
                   Enabled
                 </label>
                 <label className="flex items-center gap-2 text-sm">

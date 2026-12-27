@@ -10,7 +10,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <circle cx="24" cy="8" r="2.5" fill="#ff6b4a" />
       </svg>
       <span>
-        Aster<span className="text-brand-600"> Mobile</span>
+        Aster<span className="text-link"> Mobile</span>
       </span>
     </span>
   );

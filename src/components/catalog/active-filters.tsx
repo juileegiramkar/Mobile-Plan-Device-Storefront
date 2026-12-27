@@ -43,7 +43,7 @@ export function ActiveFilters({ filters, brandNames }: Props) {
           <Link
             href={phonesHref({ ...filters, ...chip.without, page: 1 })}
             scroll={false}
-            className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-sm hover:border-ink"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-raised px-3 py-1 text-sm hover:border-ink"
           >
             {chip.label}
             <span aria-hidden="true" className="text-muted">
@@ -57,7 +57,7 @@ export function ActiveFilters({ filters, brandNames }: Props) {
         <Link
           href={phonesHref({ sort: filters.sort })}
           scroll={false}
-          className="text-sm font-medium text-brand-600 hover:underline"
+          className="text-sm font-medium text-link hover:underline"
         >
           Clear all
         </Link>

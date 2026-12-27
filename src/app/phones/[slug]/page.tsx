@@ -69,7 +69,7 @@ function Highlights({ phone }: { phone: PhoneDetail }) {
 function DealsBox({ deals }: { deals: StorefrontPromotion[] }) {
   if (deals.length === 0) return null;
   return (
-    <section aria-label="Deals on this phone" className="rounded-2xl border border-accent-500/30 bg-accent-100/50 p-4">
+    <section aria-label="Deals on this phone" className="rounded-2xl border border-deal/30 bg-deal-soft/50 p-4">
       <h2 className="text-sm font-semibold">Deals on this phone</h2>
       <ul className="mt-2 space-y-2 text-sm">
         {deals.map((deal) => (

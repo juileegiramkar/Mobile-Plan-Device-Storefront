@@ -33,7 +33,7 @@ export function Pagination({ filters, pageCount }: { filters: PhoneFilters; page
             key={p}
             href={phonesHref({ ...filters, page: p })}
             aria-current={p === current ? "page" : undefined}
-            className={`${link} ${p === current ? "bg-ink text-white" : "hover:bg-surface"}`}
+            className={`${link} ${p === current ? "bg-ink text-canvas" : "hover:bg-surface"}`}
           >
             {p}
           </Link>

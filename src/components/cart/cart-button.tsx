@@ -23,7 +23,7 @@ export function CartLink({ count }: { count: number | null }) {
       {count ? (
         <span
           data-testid="cart-count"
-          className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-accent-500 text-[11px] font-bold text-white"
+          className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-deal text-[11px] font-bold text-on-deal"
         >
           {count}
         </span>

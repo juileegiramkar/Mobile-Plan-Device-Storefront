@@ -15,7 +15,7 @@ function PlanActions({ plan }: { plan: Plan }) {
       <Link
         href="/phones"
         className={`block rounded-full px-4 py-2.5 text-center text-sm font-semibold ${
-          plan.isPopular ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-ink/20 hover:border-ink"
+          plan.isPopular ? "bg-brand text-white hover:bg-brand-hover" : "border border-ink/20 hover:border-ink"
         }`}
       >
         Choose a phone

@@ -30,7 +30,7 @@ async function CartContents() {
         <p className="text-lg font-semibold">Your cart is empty</p>
         <p className="mt-1 text-muted">Pick a phone, or bring your own and choose a plan.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/phones" className="rounded-full bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700">
+          <Link href="/phones" className="rounded-full bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hover">
             Shop phones
           </Link>
           <Link href="/plans" className="rounded-full border border-ink/20 px-5 py-3 font-semibold hover:border-ink">
@@ -54,8 +54,8 @@ async function CartContents() {
         </ul>
         {lines.length < MAX_LINES && (
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <Link href="/phones" className="font-semibold text-brand-600 hover:underline">+ Add a phone</Link>
-            <Link href="/plans" className="font-semibold text-brand-600 hover:underline">+ Add a line with your own phone</Link>
+            <Link href="/phones" className="font-semibold text-link hover:underline">+ Add a phone</Link>
+            <Link href="/plans" className="font-semibold text-link hover:underline">+ Add a line with your own phone</Link>
           </div>
         )}
       </div>
@@ -63,7 +63,7 @@ async function CartContents() {
         <CartSummary pricing={pricing}>
           <Link
             href="/checkout"
-            className="block rounded-full bg-brand-600 px-5 py-3 text-center font-semibold text-white hover:bg-brand-700"
+            className="block rounded-full bg-brand px-5 py-3 text-center font-semibold text-white hover:bg-brand-hover"
           >
             Continue to checkout
           </Link>

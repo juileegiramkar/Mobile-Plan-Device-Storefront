@@ -29,12 +29,12 @@ export function PlanCards({ plans, actions, dealFor }: Props) {
       {plans.map((plan) => (
         <li
           key={plan.id}
-          className={`relative flex flex-col rounded-3xl border bg-white p-6 ${
-            plan.isPopular ? "border-brand-600 shadow-xl shadow-brand-900/10 ring-1 ring-brand-600" : "border-line"
+          className={`relative flex flex-col rounded-3xl border bg-raised p-6 ${
+            plan.isPopular ? "border-brand shadow-xl ring-1 ring-brand" : "border-line"
           }`}
         >
           {plan.isPopular && (
-            <span className="absolute -top-3 left-6 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">
+            <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">
               Most popular
             </span>
           )}

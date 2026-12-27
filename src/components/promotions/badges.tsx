@@ -21,7 +21,7 @@ export function planDeals(live: PromotionRule[]) {
     return (
       <ul className="mt-3 space-y-1">
         {deals.map((deal) => (
-          <li key={deal.slug} className="text-sm font-medium text-accent-600">
+          <li key={deal.slug} className="text-sm font-medium text-on-deal-soft">
             {deal.badge}
           </li>
         ))}

@@ -11,7 +11,7 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
       <div className="container-page flex h-16 items-center gap-6">
         <Link href="/" aria-label="Aster Mobile home" className="text-lg">
           <Logo />
