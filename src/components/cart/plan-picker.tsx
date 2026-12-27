@@ -1,3 +1,4 @@
+import { PromoBadge } from "@aster/react";
 import type { Plan } from "@/lib/plans/queries";
 import { formatShortPrice } from "@/lib/format";
 
@@ -24,9 +25,9 @@ export function PlanPicker({ plans, defaultSlug = "unlimited-plus" }: Props) {
               <span>
                 <span className="font-semibold">{plan.name}</span>
                 {plan.isPopular && (
-                  <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">
+                  <PromoBadge tone="highlight" className="ml-2">
                     Popular
-                  </span>
+                  </PromoBadge>
                 )}
               </span>
             </span>

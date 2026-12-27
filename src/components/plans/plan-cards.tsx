@@ -1,3 +1,4 @@
+import { PromoBadge } from "@aster/react";
 import type { Plan } from "@/lib/plans/queries";
 import { planFeatures } from "@/lib/plans/features";
 import { formatShortPrice } from "@/lib/format";
@@ -34,9 +35,9 @@ export function PlanCards({ plans, actions, dealFor }: Props) {
           }`}
         >
           {plan.isPopular && (
-            <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">
+            <PromoBadge tone="highlight" className="absolute -top-3 left-6">
               Most popular
-            </span>
+            </PromoBadge>
           )}
           <h2 className="text-lg font-semibold whitespace-nowrap">{plan.name}</h2>
           <p className="mt-1 min-h-10 text-sm text-muted">{plan.tagline}</p>
