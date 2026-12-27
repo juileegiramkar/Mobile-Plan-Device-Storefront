@@ -1,5 +1,5 @@
+import { formatPrice } from "@aster/react";
 import type { CartPricing } from "@/lib/promotions/engine";
-import { formatPrice } from "@/lib/format";
 
 type Props = { pricing: CartPricing; children?: React.ReactNode };
 

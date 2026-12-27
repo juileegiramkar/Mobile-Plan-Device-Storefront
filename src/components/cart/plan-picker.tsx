@@ -1,6 +1,5 @@
-import { PromoBadge, RadioGroup } from "@aster/react";
+import { formatPrice, PromoBadge, RadioGroup } from "@aster/react";
 import type { Plan } from "@/lib/plans/queries";
-import { formatPrice } from "@/lib/format";
 
 type Props = { plans: Plan[]; defaultSlug?: string };
 

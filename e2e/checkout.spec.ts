@@ -17,7 +17,7 @@ test.describe("checkout", () => {
     // 5G phone over $400 on Unlimited Plus: the holiday bundle and free activation apply.
     await expect(page.locator('[data-promo="holiday-5g-bundle"]')).toBeVisible();
     await expect(page.locator('[data-promo="online-activation"]')).toBeVisible();
-    await expect(page.getByTestId("due-today")).toHaveText("$0.00");
+    await expect(page.getByTestId("due-today")).toHaveText("$0");
     const monthly = (await page.getByTestId("monthly").innerText()).trim();
 
     await page.getByRole("link", { name: "Continue to checkout" }).click();
@@ -74,7 +74,7 @@ test.describe("checkout", () => {
     await expect(page).toHaveURL(/\/cart$/);
     await expect(page.getByTestId("cart-line")).toContainText("Bring your own phone");
     await expect(page.locator('[data-promo="byop-credit"]')).toBeVisible();
-    await expect(page.getByTestId("due-today")).toHaveText("$0.00");
+    await expect(page.getByTestId("due-today")).toHaveText("$0");
   });
 
   test("shows field errors and keeps what was typed", async ({ page }) => {

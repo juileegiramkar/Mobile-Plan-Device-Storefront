@@ -1,10 +1,11 @@
+import { formatPrice } from "@aster/react";
 import Link from "next/link";
 import { DeviceImage } from "@/components/catalog/device-image";
 import { changeLinePayment, changeLinePlan, removeLine } from "@/lib/cart/actions";
 import type { CartLine } from "@/lib/cart/queries";
 import type { Plan } from "@/lib/plans/queries";
 import type { PricedLine } from "@/lib/promotions/engine";
-import { INSTALLMENT_MONTHS, formatPrice, formatShortPrice, formatStorage } from "@/lib/format";
+import { INSTALLMENT_MONTHS, formatStorage } from "@/lib/format";
 import { AutoSubmitSelect } from "./auto-submit-select";
 import { SubmitButton } from "./submit-button";
 
@@ -44,7 +45,7 @@ export function CartLineItem({ index, line, priced, plans }: Props) {
               <AutoSubmitSelect name="planId" label="Plan" defaultValue={line.plan ? String(line.plan.id) : ""}>
                 {plans.map((plan) => (
                   <option key={plan.id} value={plan.id}>
-                    {plan.name} ({formatShortPrice(plan.monthlyPriceCents)}/mo)
+                    {plan.name} ({formatPrice(plan.monthlyPriceCents)}/mo)
                   </option>
                 ))}
                 {line.device && <option value="">No plan (phone only)</option>}

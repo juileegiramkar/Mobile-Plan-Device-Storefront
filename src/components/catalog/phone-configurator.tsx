@@ -1,9 +1,9 @@
 "use client";
 
-import { RadioGroup } from "@aster/react";
+import { formatPrice, RadioGroup } from "@aster/react";
 import { useState } from "react";
 import type { DeviceColor } from "@/db/schema";
-import { INSTALLMENT_MONTHS, formatPrice, formatRam, formatStorage, monthlyInstallment } from "@/lib/format";
+import { INSTALLMENT_MONTHS, formatRam, formatStorage, monthlyInstallment } from "@/lib/format";
 import { DeviceImage } from "./device-image";
 
 export type ConfiguratorVariant = { id: number; storageGb: number; ramGb: number; priceCents: number };

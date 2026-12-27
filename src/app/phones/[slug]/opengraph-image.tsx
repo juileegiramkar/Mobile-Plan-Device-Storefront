@@ -1,6 +1,7 @@
+import { formatPrice } from "@aster/react";
 import { ImageResponse } from "next/og";
 import { getPhone } from "@/lib/catalog/queries";
-import { formatPrice, monthlyInstallment } from "@/lib/format";
+import { monthlyInstallment } from "@/lib/format";
 import { Chip, OG_SIZE, OgCard, PhoneOutline } from "@/lib/og/card";
 
 export const alt = "Phone price and key specs at Aster Mobile";

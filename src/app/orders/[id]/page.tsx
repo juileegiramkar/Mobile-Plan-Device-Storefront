@@ -1,3 +1,4 @@
+import { formatPrice } from "@aster/react";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db, schema } from "@/db";
 import { isUuid } from "@/lib/visitor";
-import { formatPrice, formatStorage } from "@/lib/format";
+import { formatStorage } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
