@@ -25,6 +25,12 @@ export async function fillCheckout(page: Page, overrides: Partial<typeof TEST_CU
   await page.getByLabel("ZIP code", { exact: true }).fill(customer.zip);
 }
 
+/** An amount in the order summary, found by its label. */
+export function summaryAmount(page: Page, label: "Due today" | "Monthly") {
+  const summary = page.getByRole("region", { name: "Order summary" });
+  return summary.locator("dl > div", { hasText: label }).getByRole("definition");
+}
+
 /** "1,255 of 1,255 phones" -> [1255, 1255] */
 export async function resultCount(page: Page): Promise<[number, number]> {
   const text = page.getByText(/^[\d,]+ of [\d,]+ phones$/);

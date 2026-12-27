@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillCheckout } from "./helpers";
+import { fillCheckout, summaryAmount } from "./helpers";
 
 test.describe("checkout", () => {
   test("buys a phone on a plan, from the listing to the order confirmation", async ({ page }) => {
@@ -17,8 +17,8 @@ test.describe("checkout", () => {
     // 5G phone over $400 on Unlimited Plus: the holiday bundle and free activation apply.
     await expect(page.locator('[data-promo="holiday-5g-bundle"]')).toBeVisible();
     await expect(page.locator('[data-promo="online-activation"]')).toBeVisible();
-    await expect(page.getByTestId("due-today")).toHaveText("$0");
-    const monthly = (await page.getByTestId("monthly").innerText()).trim();
+    await expect(summaryAmount(page, "Due today")).toHaveText("$0");
+    const monthly = (await summaryAmount(page, "Monthly").innerText()).trim();
 
     await page.getByRole("link", { name: "Continue to checkout" }).click();
     await expect(page).toHaveURL(/\/checkout$/);
@@ -40,13 +40,13 @@ test.describe("checkout", () => {
     await page.getByRole("radio", { name: /Unlimited Plus/ }).check();
     await page.getByRole("button", { name: "Add to cart" }).click();
     await expect(page.locator('[data-promo="holiday-5g-bundle"]')).toBeVisible();
-    const before = await page.getByTestId("monthly").innerText();
+    const before = await summaryAmount(page, "Monthly").innerText();
 
     await page.getByTestId("cart-line").getByLabel("Plan").selectOption({ label: "Unlimited Starter ($55/mo)" });
 
     // The bundle needs Unlimited Plus or Premium, so it drops off.
     await expect(page.locator('[data-promo="holiday-5g-bundle"]')).toHaveCount(0);
-    await expect(page.getByTestId("monthly")).not.toHaveText(before);
+    await expect(summaryAmount(page, "Monthly")).not.toHaveText(before);
   });
 
   test("choices stay when a phone does not fit in the cart", async ({ page }) => {
@@ -74,7 +74,7 @@ test.describe("checkout", () => {
     await expect(page).toHaveURL(/\/cart$/);
     await expect(page.getByTestId("cart-line")).toContainText("Bring your own phone");
     await expect(page.locator('[data-promo="byop-credit"]')).toBeVisible();
-    await expect(page.getByTestId("due-today")).toHaveText("$0");
+    await expect(summaryAmount(page, "Due today")).toHaveText("$0");
   });
 
   test("shows field errors and keeps what was typed", async ({ page }) => {
