@@ -1,7 +1,6 @@
-import { PromoBadge } from "@aster/react";
+import { Price, PromoBadge } from "@aster/react";
 import type { Plan } from "@/lib/plans/queries";
 import { planFeatures } from "@/lib/plans/features";
-import { formatShortPrice } from "@/lib/format";
 
 type Props = {
   plans: Plan[];
@@ -40,15 +39,12 @@ export function PlanTable({ plans, actions, dealFor }: Props) {
                 }`}
               >
                 {plan.isPopular && (
-                  <PromoBadge tone="highlight" className="absolute top-3 left-4">
+                  <PromoBadge tone="highlight" className="absolute top-2 left-4">
                     Most popular
                   </PromoBadge>
                 )}
                 <span className="block text-base font-semibold whitespace-nowrap">{plan.name}</span>
-                <span className="mt-2 block">
-                  <span className="text-3xl font-semibold tracking-tight">{formatShortPrice(plan.monthlyPriceCents)}</span>
-                  <span className="text-muted">/mo</span>
-                </span>
+                <Price cents={plan.monthlyPriceCents} per="month" size="lg" className="mt-2" />
                 {dealFor?.(plan)}
               </th>
             ))}
