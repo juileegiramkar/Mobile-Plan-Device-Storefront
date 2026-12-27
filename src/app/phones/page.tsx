@@ -90,7 +90,7 @@ async function Listing({ searchParams }: Pick<PageProps<"/phones">, "searchParam
 
           <div className="mt-6">
             {result.items.length > 0 ? (
-              <PhoneGrid phones={result.items} badgeFor={phoneBadges(live)} eagerImages={4} />
+              <PhoneGrid phones={result.items} badgeFor={phoneBadges(live)} eagerImages={4} headingLevel={2} />
             ) : (
               <div className="rounded-2xl border border-dashed border-line p-10 text-center">
                 <p className="font-semibold">No phones match these filters.</p>
