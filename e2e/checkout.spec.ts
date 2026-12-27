@@ -91,8 +91,14 @@ test.describe("checkout", () => {
     await fillCheckout(page, { zip: "123" });
     await page.getByRole("button", { name: "Place order" }).click();
 
-    await expect(page.getByText("Enter a 5-digit ZIP code.")).toBeVisible();
-    await expect(page.getByText("Please accept the demo terms.")).toBeVisible();
+    // Focus moves to a summary of the problems, and each one links to its field.
+    const problems = page.getByRole("group", { name: "There is a problem" });
+    await expect(problems).toBeFocused();
+    await expect(problems.getByRole("listitem")).toHaveText(["Enter a 5-digit ZIP code.", "Please accept the demo terms."]);
+    const zip = page.getByLabel("ZIP code", { exact: true });
+    await expect(zip).toHaveAccessibleDescription(/Enter a 5-digit ZIP code\./);
+    await problems.getByRole("link", { name: "Enter a 5-digit ZIP code." }).click();
+    await expect(zip).toBeFocused();
     await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Test Customer");
     await expect(page.getByLabel("State", { exact: true })).toHaveValue("IL");
     await expect(page).toHaveURL(/\/checkout$/);
