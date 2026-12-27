@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import Image from "next/image";
 import Link from "next/link";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
@@ -89,12 +90,9 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex items-center sm:justify-end">
-            <Link
-              href="/plans"
-              className="rounded-full bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hover"
-            >
+            <Button as={Link} href="/plans">
               Bring your own phone
-            </Link>
+            </Button>
           </div>
         </div>
       </section>

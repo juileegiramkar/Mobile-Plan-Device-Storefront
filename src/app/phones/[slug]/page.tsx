@@ -140,7 +140,7 @@ async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "param
         }
       >
         <PlanPicker plans={plans} />
-        <SubmitButton pendingLabel="Adding…" className="w-full">
+        <SubmitButton pendingLabel="Adding…" block>
           Add to cart
         </SubmitButton>
         <div className="space-y-4 border-t border-line pt-6">

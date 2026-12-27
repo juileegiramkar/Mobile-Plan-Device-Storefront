@@ -66,7 +66,7 @@ export function CartLineItem({ index, line, priced, plans }: Props) {
           <p className="font-semibold">{formatPrice(priced.monthlyCents)}/mo</p>
           <form action={removeLine} className="mt-2">
             <input type="hidden" name="lineId" value={line.id} />
-            <SubmitButton variant="link" pendingLabel="Removing…">Remove</SubmitButton>
+            <SubmitButton variant="quiet" size="sm" pendingLabel="Removing…">Remove</SubmitButton>
           </form>
         </div>
       </div>

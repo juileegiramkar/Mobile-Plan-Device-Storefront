@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import {
   BATTERY_OPTIONS,
   RAM_OPTIONS,
@@ -146,12 +147,9 @@ export function FilterPanel({ filters, brands, formId }: Props) {
         </div>
       </Fieldset>
 
-      <button
-        type="submit"
-        className="mt-2 w-full rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover"
-      >
+      <Button type="submit" block>
         Apply filters
-      </button>
+      </Button>
     </FilterForm>
   );
 }

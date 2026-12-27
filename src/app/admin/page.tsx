@@ -121,7 +121,7 @@ async function Dashboard() {
                   />
                   %
                 </label>
-                <SubmitButton variant="secondary" pendingLabel="Saving…">Save</SubmitButton>
+                <SubmitButton variant="secondary" size="sm" pendingLabel="Saving…">Save</SubmitButton>
               </form>
             </li>
           ))}
@@ -161,7 +161,7 @@ async function Dashboard() {
                       <span className={promo.active ? "text-success" : "text-muted"}>
                         {promo.active ? "Active" : "Paused"}
                       </span>
-                      <SubmitButton variant="link" pendingLabel="…">
+                      <SubmitButton variant="quiet" size="sm" pendingLabel="…">
                         {promo.active ? "Pause" : "Resume"}
                       </SubmitButton>
                     </form>

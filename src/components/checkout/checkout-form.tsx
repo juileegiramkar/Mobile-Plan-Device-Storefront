@@ -141,9 +141,7 @@ export function CheckoutForm() {
         {state?.errors?.agree && <p className="mt-1 text-sm text-danger">{state.errors.agree}</p>}
       </div>
 
-      <SubmitButton pendingLabel="Placing order…" className="w-full sm:w-auto">
-        Place order
-      </SubmitButton>
+      <SubmitButton pendingLabel="Placing order…">Place order</SubmitButton>
     </form>
   );
 }

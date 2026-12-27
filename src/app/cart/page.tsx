@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -30,12 +31,12 @@ async function CartContents() {
         <p className="text-lg font-semibold">Your cart is empty</p>
         <p className="mt-1 text-muted">Pick a phone, or bring your own and choose a plan.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/phones" className="rounded-full bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hover">
+          <Button as={Link} href="/phones">
             Shop phones
-          </Link>
-          <Link href="/plans" className="rounded-full border border-ink/20 px-5 py-3 font-semibold hover:border-ink">
+          </Button>
+          <Button as={Link} href="/plans" variant="secondary">
             See plans
-          </Link>
+          </Button>
         </div>
       </div>
     );
@@ -61,12 +62,9 @@ async function CartContents() {
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary pricing={pricing}>
-          <Link
-            href="/checkout"
-            className="block rounded-full bg-brand px-5 py-3 text-center font-semibold text-white hover:bg-brand-hover"
-          >
+          <Button as={Link} href="/checkout" block>
             Continue to checkout
-          </Link>
+          </Button>
         </CartSummary>
       </div>
     </div>
