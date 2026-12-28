@@ -9,7 +9,7 @@ export function SiteFooter() {
           <Logo className="text-base text-ink" />
           <p className="max-w-md">
             Aster Mobile is a fictional carrier. This storefront is a portfolio demo: no real
-            orders are placed and no payment is taken.
+            orders are placed and no real payment is taken.
           </p>
         </div>
         <div className="space-y-2">

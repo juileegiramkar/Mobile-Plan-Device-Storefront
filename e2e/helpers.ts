@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Fake details for the demo checkout. No payment is ever collected. */
+/** Fake details for the demo checkout. The tests run without a Stripe key, so no card is asked for. */
 export const TEST_CUSTOMER = {
   fullName: "Test Customer",
   email: "test@example.com",

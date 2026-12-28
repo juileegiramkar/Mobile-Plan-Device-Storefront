@@ -9,7 +9,7 @@ import { db, schema } from "@/db";
 import { isUuid } from "@/lib/visitor";
 import { formatStorage } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
+export const metadata: Metadata = { title: "Your order", robots: { index: false } };
 
 type SavedSummary = {
   number: "new" | "transfer";
@@ -33,6 +33,7 @@ async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
   await io();
   const [order] = await db().select().from(schema.orders).where(eq(schema.orders.id, id));
   if (!order) notFound();
+  if (order.paymentStatus === "pending") return <PaymentPending sessionId={order.stripeSessionId} />;
   const summary = order.summary as SavedSummary;
 
   return (
@@ -65,9 +66,41 @@ async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
         savingsCents={order.savingsCents}
       />
 
+      {order.cardLast4 && (
+        <p className="mt-4 text-sm text-muted" data-testid="order-card">
+          {order.dueTodayCents > 0 ? "Paid with" : "Monthly bill goes to"}{" "}
+          <span className="font-medium text-ink">
+            <span className="capitalize">{order.cardBrand}</span> ending in {order.cardLast4}
+          </span>
+          . Test payment: no money moved.
+        </p>
+      )}
+
       <Button as={Link} href="/phones" variant="secondary" className="mt-8">
         Keep shopping
       </Button>
+    </div>
+  );
+}
+
+function PaymentPending({ sessionId }: { sessionId: string | null }) {
+  return (
+    <div className="rounded-3xl border border-line p-8" data-testid="order-pending">
+      <h1 className="text-3xl font-semibold tracking-tight">Payment not finished</h1>
+      <p className="mt-2 text-muted">
+        We haven&rsquo;t received a payment for this order. If you just paid, check again in a moment. Otherwise, go
+        back to checkout: your cart is still there.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button as={Link} href="/checkout">
+          Back to checkout
+        </Button>
+        {sessionId && (
+          <Button as="a" href={`/checkout/complete?session_id=${sessionId}`} variant="secondary">
+            Check again
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

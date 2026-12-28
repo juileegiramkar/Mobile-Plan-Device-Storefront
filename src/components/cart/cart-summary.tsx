@@ -28,7 +28,7 @@ export function CartSummary({ pricing, children }: Props) {
           </ul>
         </div>
       )}
-      <p className="text-xs text-muted">Taxes and fees are not included. Demo store: no payment is taken.</p>
+      <p className="text-xs text-muted">Taxes and fees are not included. Demo store: no real payment is taken.</p>
       {children && <div className="mt-4">{children}</div>}
     </OrderSummary>
   );

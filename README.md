@@ -3,10 +3,10 @@
 A full shopping experience for a mobile carrier, built with Next.js, React,
 TypeScript, Tailwind CSS and PostgreSQL: plan comparison, a phone catalog with
 filters over real specifications for 1,255 phones, promotion banners, a cart
-that prices bundles on the server, and checkout.
+that prices bundles on the server, and checkout with test card payments.
 
-Aster Mobile is a fictional carrier. No real orders are placed and no payment
-details are collected.
+Aster Mobile is a fictional carrier. No real orders are placed, and payments
+only run in Stripe's test mode, so no real card is ever charged.
 
 ## Features
 
@@ -36,6 +36,10 @@ details are collected.
 - **Cart and checkout.** Server actions with zod validation. Every price is
   computed on the server from the database; the page never sends totals.
   Orders store a snapshot of what was bought and the promotions applied.
+- **Test payments.** Checkout hands over to Stripe's hosted payment page, in
+  test mode only. It charges what is due today, or saves the card when that is
+  $0. The server asks Stripe for the result before confirming an order; see
+  [Payments](#payments).
 - **Real-user monitoring.** Each page load sends its LCP, INP, CLS, FCP and
   TTFB to `/api/vitals`, which stores them in Postgres by route and device
   class (no visitor id, IP or user agent). `/admin` shows the 75th percentile
@@ -46,7 +50,7 @@ details are collected.
 
 Next.js 16 (App Router, Cache Components, Partial Prerendering, Turbopack),
 React 19, TypeScript, Tailwind CSS 4, PostgreSQL 17 with Drizzle ORM, zod,
-Vitest, Playwright, Lighthouse. Deploys to Vercel with Neon or Vercel Postgres.
+Stripe Checkout, Vitest, Playwright, Lighthouse. Deploys to Vercel with Neon or Vercel Postgres.
 
 ## How it is built
 
@@ -84,7 +88,8 @@ served straight from the cache.
 ```
 src/
   app/                 routes: /, /phones, /phones/[slug], /plans, /deals,
-                       /cart, /checkout, /orders/[id], /admin, /api/events
+                       /cart, /checkout, /orders/[id], /admin, /api/events,
+                       /api/stripe/webhook
   components/          catalog, plans, cart, checkout, promotions, layout
   db/                  Drizzle schema, client, seed data
   lib/
@@ -93,6 +98,7 @@ src/
     flags/             flag evaluation and bucketing
     experiments/       layout assignment, event logging, z-test
     cart/ checkout/    server actions, queries, pricing
+    payments/          Stripe client, payment page options, order completion
     admin/             auth, queries, actions
   proxy.ts             A/B assignment and admin auth
 vendor/                packages of the Aster design system
@@ -127,6 +133,31 @@ npm run dev          # http://localhost:3000
 | `npm run data:import` | Rebuild `data/phones.json` from the pinned source dataset |
 | `npm run images` | Generate product renders into `public/generated` (runs before dev and build) |
 
+## Payments
+
+Set `STRIPE_SECRET_KEY` to a **test** key (`sk_test_…`, from the
+[Stripe Dashboard](https://dashboard.stripe.com/test/apikeys)) to turn on the
+card step. Without a key, checkout saves the order and asks for no card. Live
+keys are refused: the store logs an error and skips the card step.
+
+Pay with `4242 4242 4242 4242`, any future date and any CVC. Stripe lists
+[more test cards](https://docs.stripe.com/testing), such as
+`4000 0000 0000 0002`, which is always declined.
+
+1. Placing the order saves it as `pending` and opens Stripe's page. Card
+   numbers never reach this app; it stores only the card's brand and last four
+   digits.
+2. Stripe sends the shopper to `/checkout/complete`. The server asks Stripe
+   whether the payment went through, marks the order `complete` and deletes
+   the cart.
+3. If the shopper cancels, the cart and their details are still there. Trying
+   again closes the earlier payment page and reuses the same order.
+
+A shopper can also pay and close the tab before coming back. To complete those
+orders too, add a webhook in Stripe for `checkout.session.completed` that
+points to `/api/stripe/webhook`, and set its signing secret as
+`STRIPE_WEBHOOK_SECRET`.
+
 ## Updating the design system
 
 In a clone of
@@ -148,11 +179,13 @@ npm install ./vendor/aster-tokens-<version>.tgz ./vendor/aster-react-<version>.t
 
 - **Unit:** `npm test` covers the parts with logic: dataset parsing, URL
   filters, promotion pricing (stacking, caps, monthly spreading, flags,
-  dates), flag bucketing, experiment assignment and the z-test.
+  dates), flag bucketing, experiment assignment, the z-test and payment page
+  options.
 - **End to end:** `npx playwright test` runs on desktop and mobile (Pixel 7)
   viewports: the full checkout from listing to order confirmation, server
   repricing when a plan changes, bring-your-own-phone, checkout validation,
-  filters and search, the A/B assignment and admin auth. Use
+  filters and search, the A/B assignment and admin auth. They run without a
+  Stripe key, so the card step is not covered. Use
   `PW_CHANNEL=msedge` or `chrome` to run with an installed browser.
 
 ## Performance
@@ -184,7 +217,9 @@ above) and, as an overall score, in Vercel Speed Insights.
    `DATABASE_URL_UNPOOLED`. To give each preview deployment its own copy of
    the data, turn on Neon's preview branching.
 3. Optionally set `ADMIN_PASSWORD` (enables `/admin`, user `admin`) and
-   `PLAN_LAYOUT_EXPERIMENT` (`on`, `off`, `cards` or `table`).
+   `PLAN_LAYOUT_EXPERIMENT` (`on`, `off`, `cards` or `table`). For the card
+   step, set `STRIPE_SECRET_KEY` (see [Payments](#payments)) for Production
+   only: the end-to-end tests place orders on previews without a card.
 4. Deploy. `vercel.json` runs `npm run db:deploy` before every build: it
    applies migrations and seeds the catalog only when the database is empty,
    so admin changes survive redeploys.

@@ -215,18 +215,35 @@ export const cartLines = pgTable(
   ],
 );
 
-export const orders = pgTable("orders", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull(),
-  fullName: text("full_name").notNull(),
-  shippingAddress: jsonb("shipping_address").notNull(),
-  /** Priced snapshot of the cart at the moment of purchase. */
-  summary: jsonb("summary").notNull(),
-  dueTodayCents: integer("due_today_cents").notNull(),
-  monthlyCents: integer("monthly_cents").notNull(),
-  savingsCents: integer("savings_cents").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+/** none: placed without a card step. pending: waiting for Stripe. complete: paid, or card saved when nothing is due. */
+export const paymentStatus = pgEnum("payment_status", ["none", "pending", "complete"]);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    fullName: text("full_name").notNull(),
+    shippingAddress: jsonb("shipping_address").notNull(),
+    /** Priced snapshot of the cart at the moment of purchase. */
+    summary: jsonb("summary").notNull(),
+    dueTodayCents: integer("due_today_cents").notNull(),
+    monthlyCents: integer("monthly_cents").notNull(),
+    savingsCents: integer("savings_cents").notNull(),
+    /** The cart it came from. Not a reference: the cart is deleted once the order is placed. */
+    cartId: uuid("cart_id"),
+    paymentStatus: paymentStatus("payment_status").notNull().default("none"),
+    stripeSessionId: text("stripe_session_id"),
+    cardBrand: text("card_brand"),
+    cardLast4: text("card_last4"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Going back to checkout and trying again updates the same order.
+    uniqueIndex("orders_pending_cart_unique").on(t.cartId).where(sql`${t.paymentStatus} = 'pending'`),
+    index("orders_stripe_session_idx").on(t.stripeSessionId),
+  ],
+);
 
 // ---------------------------------------------------------------------------
 // Experiments
