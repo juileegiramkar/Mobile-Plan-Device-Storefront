@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { VitalsTable } from "@/components/admin/vitals-table";
 import { SubmitButton } from "@/components/cart/submit-button";
 import { saveFlag, setPromotionActive } from "@/lib/admin/actions";
 import { getAdminFlags, getAdminPromotions, getExperimentResults, requireAdmin } from "@/lib/admin/queries";
 import { experimentMode } from "@/lib/experiments/plan-layout";
 import { compareArms } from "@/lib/experiments/stats";
+import { getVitalsSummary } from "@/lib/vitals/queries";
+
+const VITALS_DAYS = 28;
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -17,7 +21,9 @@ export default function AdminPage() {
     <div className="container-page space-y-12 py-10">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Store admin</h1>
-        <p className="mt-1 text-muted">Feature flags, promotions and the plan layout experiment.</p>
+        <p className="mt-1 text-muted">
+          Real-user Core Web Vitals, the plan layout experiment, feature flags and promotions.
+        </p>
       </div>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-surface" />}>
         <Dashboard />
@@ -28,7 +34,8 @@ export default function AdminPage() {
 
 async function Dashboard() {
   await requireAdmin();
-  const [results, flags, promotions] = await Promise.all([
+  const [vitals, results, flags, promotions] = await Promise.all([
+    getVitalsSummary(VITALS_DAYS),
     getExperimentResults(),
     getAdminFlags(),
     getAdminPromotions(),
@@ -42,6 +49,18 @@ async function Dashboard() {
 
   return (
     <>
+      <section aria-labelledby="vitals-heading">
+        <h2 id="vitals-heading" className="text-xl font-semibold">
+          Real-user Core Web Vitals
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          75th percentile over the last {VITALS_DAYS} days, from visitors&apos; own browsers (the way Google scores
+          Core Web Vitals). Green is good: LCP at or below 2.5 s, INP 200 ms, CLS 0.1. Mobile means a viewport under
+          768 px; n is the number of page loads.
+        </p>
+        <VitalsTable rows={vitals} days={VITALS_DAYS} />
+      </section>
+
       <section aria-labelledby="experiment-heading">
         <h2 id="experiment-heading" className="text-xl font-semibold">
           Experiment: plan comparison layout
