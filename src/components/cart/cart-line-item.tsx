@@ -1,4 +1,4 @@
-import { formatPrice } from "@aster/react";
+import { formatPrice, Price } from "@aster/react";
 import Link from "next/link";
 import { DeviceImage } from "@/components/catalog/device-image";
 import { changeLinePayment, changeLinePlan, removeLine } from "@/lib/cart/actions";
@@ -17,8 +17,8 @@ export function CartLineItem({ index, line, priced, plans }: Props) {
 
   return (
     <li className="rounded-3xl border border-line bg-raised p-5" data-testid="cart-line">
-      <div className="flex gap-4">
-        <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-surface">
+      <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 sm:grid-cols-[auto_1fr_auto]">
+        <div className="row-span-2 grid size-24 place-items-center overflow-hidden rounded-2xl bg-surface">
           {line.device && color ? (
             <DeviceImage imageKey={color.imageKey} alt="" sizes="96px" className="size-full object-contain p-1" />
           ) : (
@@ -28,46 +28,57 @@ export function CartLineItem({ index, line, priced, plans }: Props) {
             </svg>
           )}
         </div>
-        <div className="min-w-0 flex-1">
+        <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Line {index + 1}</p>
-          <h3 className="font-semibold">
+          <h2 className="font-semibold">
             {line.device ? <Link href={`/phones/${line.device.slug}`} className="hover:underline">{title}</Link> : title}
-          </h3>
+          </h2>
           {line.device && line.variant && (
             <p className="text-sm text-muted">
               {formatStorage(line.variant.storageGb)} · {line.color} · {formatPrice(line.variant.priceCents)}
             </p>
           )}
-
-          <div className="mt-3 flex flex-wrap gap-3 text-sm">
-            <form action={changeLinePlan}>
-              <input type="hidden" name="lineId" value={line.id} />
-              <AutoSubmitSelect name="planId" label="Plan" defaultValue={line.plan ? String(line.plan.id) : ""}>
-                {plans.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.name} ({formatPrice(plan.monthlyPriceCents)}/mo)
-                  </option>
-                ))}
-                {line.device && <option value="">No plan (phone only)</option>}
-              </AutoSubmitSelect>
-            </form>
-            {line.device && (
-              <form action={changeLinePayment}>
-                <input type="hidden" name="lineId" value={line.id} />
-                <AutoSubmitSelect name="payment" label="Payment" defaultValue={line.payment}>
-                  <option value="monthly">Monthly, {INSTALLMENT_MONTHS} months</option>
-                  <option value="full">Pay in full</option>
-                </AutoSubmitSelect>
-              </form>
-            )}
-          </div>
         </div>
-        <div className="text-right text-sm">
-          {priced.dueTodayCents > 0 && <p className="font-semibold">{formatPrice(priced.dueTodayCents)} today</p>}
-          <p className="font-semibold">{formatPrice(priced.monthlyCents)}/mo</p>
-          <form action={removeLine} className="mt-2">
+        <div className="flex flex-wrap items-baseline gap-x-3 sm:flex-col sm:items-end">
+          {priced.dueTodayCents > 0 && <Price cents={priced.dueTodayCents} size="sm" note="today" />}
+          <Price cents={priced.monthlyCents} per="month" size="sm" />
+        </div>
+        <div className="col-span-2 flex flex-wrap items-end gap-3 sm:col-start-2">
+          <AutoSubmitSelect
+            action={changeLinePlan}
+            lineId={line.id}
+            name="planId"
+            label="Plan"
+            required={!line.device}
+            defaultValue={line.plan ? String(line.plan.id) : ""}
+            options={[
+              ...plans.map((plan) => ({
+                value: String(plan.id),
+                label: `${plan.name} (${formatPrice(plan.monthlyPriceCents)}/mo)`,
+              })),
+              ...(line.device ? [{ value: "", label: "No plan (phone only)" }] : []),
+            ]}
+            className="min-w-0 flex-1 basis-44 sm:max-w-64"
+          />
+          {line.device && (
+            <AutoSubmitSelect
+              action={changeLinePayment}
+              lineId={line.id}
+              name="payment"
+              label="Payment"
+              defaultValue={line.payment}
+              options={[
+                { value: "monthly", label: `Monthly, ${INSTALLMENT_MONTHS} months` },
+                { value: "full", label: "Pay in full" },
+              ]}
+              className="min-w-0 flex-1 basis-44 sm:max-w-56"
+            />
+          )}
+          <form action={removeLine} className="ml-auto">
             <input type="hidden" name="lineId" value={line.id} />
-            <SubmitButton variant="quiet" size="sm" pendingLabel="Removing…">Remove</SubmitButton>
+            <SubmitButton variant="quiet" pendingLabel="Removing…">
+              Remove<span className="sr-only"> {title}</span>
+            </SubmitButton>
           </form>
         </div>
       </div>
