@@ -4,12 +4,20 @@ import { Checkbox, ErrorSummary, FormSection, RadioGroup, SelectField, TextField
 import { useActionState, useEffect, useRef } from "react";
 import { SubmitButton } from "@/components/cart/submit-button";
 import { placeOrder } from "@/lib/checkout/actions";
+import { TEST_CARD } from "@/lib/payments/session";
 import { US_STATES, type CheckoutField, type CheckoutState } from "@/lib/checkout/schema";
 
 const STATE_OPTIONS = US_STATES.map((state) => ({ value: state, label: state }));
 
-export function CheckoutForm() {
-  const [state, formAction] = useActionState<CheckoutState, FormData>(placeOrder, null);
+type Props = {
+  /** The next step asks for a card, on Stripe's page. */
+  cardStep: boolean;
+  /** Details from an earlier try, when the shopper comes back from the payment page. */
+  saved?: Partial<Record<CheckoutField, string>>;
+};
+
+export function CheckoutForm({ cardStep, saved }: Props) {
+  const [state, formAction] = useActionState<CheckoutState, FormData>(placeOrder, saved ? { values: saved } : null);
   const errors = state?.errors ?? {};
   const summary = useRef<HTMLDivElement>(null);
 
@@ -72,8 +80,18 @@ export function CheckoutForm() {
       <div className="rounded-2xl bg-surface p-4 text-sm">
         <p className="font-semibold">Payment</p>
         <p className="mt-1 text-muted">
-          This is a demo store. No card is collected and nothing is charged; placing the order only saves it to the
-          demo database.
+          {cardStep ? (
+            <>
+              Next you&rsquo;ll enter a card on Stripe&rsquo;s page. This is a demo store, so it only takes test cards
+              and nothing is charged. Use <span className="font-medium text-ink">{TEST_CARD}</span> with any future
+              date and any CVC, not a real card.
+            </>
+          ) : (
+            <>
+              This is a demo store. No card is collected and nothing is charged; placing the order only saves it to the
+              demo database.
+            </>
+          )}
         </p>
       </div>
 
@@ -86,7 +104,11 @@ export function CheckoutForm() {
       />
 
       <div>
-        <SubmitButton pendingLabel="Placing order…">Place order</SubmitButton>
+        {cardStep ? (
+          <SubmitButton pendingLabel="Opening payment…">Continue to payment</SubmitButton>
+        ) : (
+          <SubmitButton pendingLabel="Placing order…">Place order</SubmitButton>
+        )}
       </div>
     </form>
   );

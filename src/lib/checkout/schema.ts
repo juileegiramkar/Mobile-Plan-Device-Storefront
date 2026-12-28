@@ -25,3 +25,18 @@ export type CheckoutState = {
   errors?: Partial<Record<CheckoutField | "form", string>>;
   values?: Partial<Record<CheckoutField, string>>;
 } | null;
+
+/** Turns a saved order back into form values. */
+export function savedDetails(order: {
+  fullName: string;
+  email: string;
+  shippingAddress: unknown;
+  summary: unknown;
+}): Partial<Record<CheckoutField, string>> {
+  return {
+    fullName: order.fullName,
+    email: order.email,
+    ...(order.shippingAddress as Pick<CheckoutInput, "line1" | "line2" | "city" | "state" | "zip">),
+    number: (order.summary as Pick<CheckoutInput, "number">).number,
+  };
+}
