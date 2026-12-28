@@ -7,7 +7,8 @@ import { addDeviceLine, type AddToCartState } from "@/lib/cart/actions";
 export function AddToCartForm({ children }: { children: React.ReactNode }) {
   const [state, formAction] = useActionState<AddToCartState, FormData>(addDeviceLine, null);
   return (
-    <form action={formAction}>
+    // React resets a form after its action. When adding fails, the shopper's choices should stay.
+    <form action={formAction} onReset={(event) => event.preventDefault()}>
       {children}
       {state?.error && (
         <p role="alert" className="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">

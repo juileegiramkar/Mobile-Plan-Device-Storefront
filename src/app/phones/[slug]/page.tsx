@@ -1,3 +1,4 @@
+import { formatPrice } from "@aster/react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { SubmitButton } from "@/components/cart/submit-button";
 import { PhoneConfigurator } from "@/components/catalog/phone-configurator";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
 import { getPhone, getSimilarPhones, getTopPhoneSlugs, type PhoneDetail } from "@/lib/catalog/queries";
-import { formatPrice, formatRam, monthlyInstallment } from "@/lib/format";
+import { formatRam, monthlyInstallment } from "@/lib/format";
 import { getPlans } from "@/lib/plans/queries";
 import { matchDeviceDeals } from "@/lib/promotions/engine";
 import { formatEnds } from "@/lib/promotions/links";

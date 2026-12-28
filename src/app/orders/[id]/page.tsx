@@ -1,3 +1,4 @@
+import { Button, OrderSummary } from "@aster/react";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,11 +7,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db, schema } from "@/db";
 import { isUuid } from "@/lib/visitor";
-import { formatPrice, formatStorage } from "@/lib/format";
+import { formatStorage } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
-type OrderSummary = {
+type SavedSummary = {
   number: "new" | "transfer";
   lines: { device: string | null; storageGb: number | null; color: string | null; plan: string | null }[];
   applied: { slug: string; title: string; amountCents: number; target: string }[];
@@ -32,7 +33,7 @@ async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
   await io();
   const [order] = await db().select().from(schema.orders).where(eq(schema.orders.id, id));
   if (!order) notFound();
-  const summary = order.summary as OrderSummary;
+  const summary = order.summary as SavedSummary;
 
   return (
     <div className="rounded-3xl border border-line p-8" data-testid="order-confirmation">
@@ -55,24 +56,18 @@ async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
         ))}
       </ul>
 
-      <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl bg-surface p-4">
-          <dt className="text-xs text-muted">Paid today</dt>
-          <dd className="text-xl font-semibold">{formatPrice(order.dueTodayCents)}</dd>
-        </div>
-        <div className="rounded-2xl bg-surface p-4">
-          <dt className="text-xs text-muted">Monthly</dt>
-          <dd className="text-xl font-semibold">{formatPrice(order.monthlyCents)}/mo</dd>
-        </div>
-        <div className="rounded-2xl bg-surface p-4">
-          <dt className="text-xs text-muted">Savings</dt>
-          <dd className="text-xl font-semibold text-success">{formatPrice(order.savingsCents)}</dd>
-        </div>
-      </dl>
+      <OrderSummary
+        className="mt-6"
+        rows={[
+          { label: "Paid today", cents: order.dueTodayCents, total: true },
+          { label: "Monthly", cents: order.monthlyCents, per: "month", total: true },
+        ]}
+        savingsCents={order.savingsCents}
+      />
 
-      <Link href="/phones" className="mt-8 inline-block font-semibold text-link hover:underline">
+      <Button as={Link} href="/phones" variant="secondary" className="mt-8">
         Keep shopping
-      </Link>
+      </Button>
     </div>
   );
 }
