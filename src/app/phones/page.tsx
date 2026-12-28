@@ -94,7 +94,7 @@ async function Listing({ searchParams }: Pick<PageProps<"/phones">, "searchParam
             ) : (
               <div className="rounded-2xl border border-dashed border-line p-10 text-center">
                 <p className="font-semibold">No phones match these filters.</p>
-                <Link href="/phones" className="mt-2 inline-block text-sm font-medium text-brand-600 hover:underline">
+                <Link href="/phones" className="mt-2 inline-block text-sm font-medium text-link hover:underline">
                   Clear all filters
                 </Link>
               </div>

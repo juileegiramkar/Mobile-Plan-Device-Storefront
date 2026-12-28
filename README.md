@@ -58,6 +58,14 @@ phone-sized breakpoints. The LCP image on each page loads eagerly with
 `fetchpriority="high"`; everything below the fold loads lazily. Product grids
 use `getImageProps` and a plain `<img>`, so no client component per card.
 
+**Design system.** Colors and shared components (buttons, badges, prices,
+cards, form fields) come from the
+[Aster design system](https://github.com/juileegiramkar/aster-design-system).
+Its packages are not on npm, so they are installed from `vendor/`; see
+[Updating the design system](#updating-the-design-system). Tailwind handles
+page layout and uses the same design tokens, so `bg-brand` or `text-muted`
+always match the components.
+
 **Client JavaScript.** Most components are server components. Client
 components are small leaves: the filter form wrapper, the phone configurator,
 submit buttons and the exposure beacon. The listing hydrates the filter column
@@ -82,6 +90,7 @@ src/
     cart/ checkout/    server actions, queries, pricing
     admin/             auth, queries, actions
   proxy.ts             A/B assignment and admin auth
+vendor/                packages of the Aster design system
 scripts/               data import, seed, migrations, image generation, perf
 e2e/                   Playwright tests
 data/                  phone dataset (GPL-3.0, see data/README.md)
@@ -112,6 +121,23 @@ npm run dev          # http://localhost:3000
 | `npm run db:setup` | Apply migrations and seed; `npm run db:seed -- --all` also clears orders and experiment events |
 | `npm run data:import` | Rebuild `data/phones.json` from the pinned source dataset |
 | `npm run images` | Generate product renders into `public/generated` (runs before dev and build) |
+
+## Updating the design system
+
+In a clone of
+[aster-design-system](https://github.com/juileegiramkar/aster-design-system),
+build and pack it into this project:
+
+```bash
+npm ci && npm run build:lib
+npm pack -w @aster/tokens -w @aster/react --pack-destination ../mobile-plan-device-storefront/vendor
+```
+
+Then, here, install the new files and delete the old ones from `vendor/`:
+
+```bash
+npm install ./vendor/aster-tokens-<version>.tgz ./vendor/aster-react-<version>.tgz
+```
 
 ## Tests
 

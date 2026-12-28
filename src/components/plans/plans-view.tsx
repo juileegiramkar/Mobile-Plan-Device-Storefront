@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/cart/submit-button";
 import { ExposureBeacon } from "@/components/experiments/exposure-beacon";
@@ -12,17 +13,12 @@ import { getStorefrontPromotions } from "@/lib/promotions/queries";
 function PlanActions({ plan }: { plan: Plan }) {
   return (
     <>
-      <Link
-        href="/phones"
-        className={`block rounded-full px-4 py-2.5 text-center text-sm font-semibold ${
-          plan.isPopular ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-ink/20 hover:border-ink"
-        }`}
-      >
+      <Button as={Link} href="/phones" variant={plan.isPopular ? "primary" : "secondary"} block>
         Choose a phone
-      </Link>
+      </Button>
       <form action={addPlanLine}>
         <input type="hidden" name="planId" value={plan.id} />
-        <SubmitButton variant="secondary" pendingLabel="Adding…" className="w-full">
+        <SubmitButton variant="secondary" pendingLabel="Adding…" block>
           Bring your own phone
         </SubmitButton>
       </form>

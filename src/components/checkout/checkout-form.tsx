@@ -41,10 +41,10 @@ function Field({
         defaultValue={state?.values?.[name] ?? ""}
         aria-invalid={!!error}
         aria-describedby={error ? `${name}-error` : undefined}
-        className="w-full rounded-xl border border-line px-3 py-2.5 aria-[invalid=true]:border-red-500"
+        className="w-full rounded-xl border border-line px-3 py-2.5 aria-[invalid=true]:border-danger"
       />
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-sm text-red-600">
+        <p id={`${name}-error`} className="mt-1 text-sm text-danger">
           {error}
         </p>
       )}
@@ -59,7 +59,7 @@ export function CheckoutForm() {
   return (
     <form action={formAction} noValidate className="space-y-8">
       {state?.errors?.form && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
           {state.errors.form}
         </p>
       )}
@@ -89,7 +89,7 @@ export function CheckoutForm() {
               autoComplete="address-level1"
               defaultValue={values?.state ?? ""}
               aria-invalid={!!state?.errors?.state}
-              className="w-full rounded-xl border border-line bg-white px-3 py-2.5 aria-[invalid=true]:border-red-500"
+              className="w-full rounded-xl border border-line bg-raised px-3 py-2.5 aria-[invalid=true]:border-danger"
             >
               <option value="" disabled>
                 Select
@@ -100,7 +100,7 @@ export function CheckoutForm() {
                 </option>
               ))}
             </select>
-            {state?.errors?.state && <p className="mt-1 text-sm text-red-600">{state.errors.state}</p>}
+            {state?.errors?.state && <p className="mt-1 text-sm text-danger">{state.errors.state}</p>}
           </div>
           <Field name="zip" label="ZIP code" inputMode="numeric" autoComplete="postal-code" state={state} />
         </div>
@@ -118,7 +118,7 @@ export function CheckoutForm() {
               name="number"
               value={option.value}
               defaultChecked={(values?.number ?? "new") === option.value}
-              className="size-4 accent-brand-600"
+              className="size-4 accent-brand"
             />
             {option.label}
           </label>
@@ -135,15 +135,13 @@ export function CheckoutForm() {
 
       <div>
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" name="agree" className="mt-0.5 size-4 accent-brand-600" />
+          <input type="checkbox" name="agree" className="mt-0.5 size-4 accent-brand" />
           <span>I understand this is a demo order and no phone or service will be delivered.</span>
         </label>
-        {state?.errors?.agree && <p className="mt-1 text-sm text-red-600">{state.errors.agree}</p>}
+        {state?.errors?.agree && <p className="mt-1 text-sm text-danger">{state.errors.agree}</p>}
       </div>
 
-      <SubmitButton pendingLabel="Placing order…" className="w-full sm:w-auto">
-        Place order
-      </SubmitButton>
+      <SubmitButton pendingLabel="Placing order…">Place order</SubmitButton>
     </form>
   );
 }

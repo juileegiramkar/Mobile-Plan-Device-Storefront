@@ -1,6 +1,6 @@
+import { PromoBadge } from "@aster/react";
 import type { PhoneSummary } from "@/lib/catalog/queries";
 import { matchDeviceDeals, matchPlanDeals, type PromotionRule } from "@/lib/promotions/engine";
-import { DealBadge } from "./deal-badge";
 
 /** Returns a badge renderer for phone cards, using the best live device deal. */
 export function phoneBadges(live: PromotionRule[]) {
@@ -9,7 +9,7 @@ export function phoneBadges(live: PromotionRule[]) {
       { brandSlug: phone.brandSlug, has5g: phone.has5g, priceCents: phone.basePriceCents },
       live,
     );
-    return best ? <DealBadge>{best.rule.badge}</DealBadge> : null;
+    return best ? <PromoBadge>{best.rule.badge}</PromoBadge> : null;
   };
 }
 
@@ -21,7 +21,7 @@ export function planDeals(live: PromotionRule[]) {
     return (
       <ul className="mt-3 space-y-1">
         {deals.map((deal) => (
-          <li key={deal.slug} className="text-sm font-medium text-accent-600">
+          <li key={deal.slug} className="text-sm font-medium text-on-deal-soft">
             {deal.badge}
           </li>
         ))}

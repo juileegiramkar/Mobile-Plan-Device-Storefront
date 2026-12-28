@@ -15,13 +15,13 @@ export function CartLineItem({ index, line, priced, plans }: Props) {
   const title = line.device ? line.device.name : `${line.plan?.name} · Bring your own phone`;
 
   return (
-    <li className="rounded-3xl border border-line bg-white p-5" data-testid="cart-line">
+    <li className="rounded-3xl border border-line bg-raised p-5" data-testid="cart-line">
       <div className="flex gap-4">
         <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-surface">
           {line.device && color ? (
             <DeviceImage imageKey={color.imageKey} alt="" sizes="96px" className="size-full object-contain p-1" />
           ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-10 text-brand-600" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-10 text-link" fill="none" stroke="currentColor" strokeWidth="1.5">
               <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
               <path d="M10 5h4" strokeLinecap="round" />
             </svg>
@@ -66,13 +66,13 @@ export function CartLineItem({ index, line, priced, plans }: Props) {
           <p className="font-semibold">{formatPrice(priced.monthlyCents)}/mo</p>
           <form action={removeLine} className="mt-2">
             <input type="hidden" name="lineId" value={line.id} />
-            <SubmitButton variant="link" pendingLabel="Removing…">Remove</SubmitButton>
+            <SubmitButton variant="quiet" size="sm" pendingLabel="Removing…">Remove</SubmitButton>
           </form>
         </div>
       </div>
 
       {priced.adjustments.length > 0 && (
-        <ul className="mt-4 space-y-1 rounded-2xl bg-success/5 px-4 py-3 text-sm" aria-label={`Promotions on line ${index + 1}`}>
+        <ul className="mt-4 space-y-1 rounded-2xl bg-success-soft px-4 py-3 text-sm" aria-label={`Promotions on line ${index + 1}`}>
           {priced.adjustments.map((a) => (
             <li key={a.slug} className="flex justify-between gap-3">
               <span>{a.title}</span>

@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -30,12 +31,12 @@ async function CartContents() {
         <p className="text-lg font-semibold">Your cart is empty</p>
         <p className="mt-1 text-muted">Pick a phone, or bring your own and choose a plan.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/phones" className="rounded-full bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700">
+          <Button as={Link} href="/phones">
             Shop phones
-          </Link>
-          <Link href="/plans" className="rounded-full border border-ink/20 px-5 py-3 font-semibold hover:border-ink">
+          </Button>
+          <Button as={Link} href="/plans" variant="secondary">
             See plans
-          </Link>
+          </Button>
         </div>
       </div>
     );
@@ -54,19 +55,16 @@ async function CartContents() {
         </ul>
         {lines.length < MAX_LINES && (
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <Link href="/phones" className="font-semibold text-brand-600 hover:underline">+ Add a phone</Link>
-            <Link href="/plans" className="font-semibold text-brand-600 hover:underline">+ Add a line with your own phone</Link>
+            <Link href="/phones" className="font-semibold text-link hover:underline">+ Add a phone</Link>
+            <Link href="/plans" className="font-semibold text-link hover:underline">+ Add a line with your own phone</Link>
           </div>
         )}
       </div>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary pricing={pricing}>
-          <Link
-            href="/checkout"
-            className="block rounded-full bg-brand-600 px-5 py-3 text-center font-semibold text-white hover:bg-brand-700"
-          >
+          <Button as={Link} href="/checkout" block>
             Continue to checkout
-          </Link>
+          </Button>
         </CartSummary>
       </div>
     </div>

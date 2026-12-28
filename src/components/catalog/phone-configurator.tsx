@@ -33,7 +33,7 @@ function Option({
   return (
     <label
       className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm transition-colors ${
-        checked ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-line hover:border-ink/40"
+        checked ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-line hover:border-ink/40"
       }`}
     >
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
@@ -86,7 +86,7 @@ export function PhoneConfigurator({ name, colors, variants, header, children }: 
                   className="peer sr-only"
                 />
                 <span
-                  className="block size-9 rounded-full border border-black/15 ring-offset-2 peer-checked:ring-2 peer-checked:ring-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-ink"
+                  className="block size-9 rounded-full border border-black/15 ring-offset-2 peer-checked:ring-2 peer-checked:ring-brand peer-focus-visible:ring-2 peer-focus-visible:ring-ink"
                   style={{ backgroundColor: c.swatch }}
                 />
                 <span className="sr-only">{c.name}</span>

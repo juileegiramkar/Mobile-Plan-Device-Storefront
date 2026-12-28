@@ -12,7 +12,7 @@ export function SortSelect({ formId, value }: { formId: string; value: Sort }) {
         form={formId}
         defaultValue={value}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="rounded-lg border border-line bg-white px-2 py-1.5 font-medium"
+        className="rounded-lg border border-line bg-raised px-2 py-1.5 font-medium"
       >
         {Object.entries(SORTS).map(([key, label]) => (
           <option key={key} value={key}>

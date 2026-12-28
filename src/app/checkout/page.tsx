@@ -27,7 +27,7 @@ async function CheckoutContents() {
     return (
       <p className="mt-8 text-muted">
         Your cart is empty.{" "}
-        <Link href="/phones" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/phones" className="font-semibold text-link hover:underline">
           Shop phones
         </Link>
       </p>
@@ -51,7 +51,7 @@ async function CheckoutContents() {
             </li>
           ))}
         </ul>
-        <Link href="/cart" className="block text-center text-sm font-medium text-brand-600 hover:underline">
+        <Link href="/cart" className="block text-center text-sm font-medium text-link hover:underline">
           Edit cart
         </Link>
       </div>

@@ -18,7 +18,7 @@ export function PhoneCard({ phone, badge, imageLoading = "lazy" }: Props) {
       : `${formatStorage(phone.minStorageGb)}–${formatStorage(phone.maxStorageGb)}`;
 
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-line bg-white p-4 transition-shadow hover:shadow-lg hover:shadow-brand-900/5">
+    <article className="group relative flex flex-col rounded-2xl border border-line bg-raised p-4 transition-shadow hover:shadow-lg">
       <div className="relative mb-3 aspect-[4/5] overflow-hidden rounded-xl bg-surface">
         <DeviceImage
           imageKey={phone.colors[0].imageKey}
@@ -37,7 +37,7 @@ export function PhoneCard({ phone, badge, imageLoading = "lazy" }: Props) {
         </Link>
       </h3>
       <ul className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted">
-        {phone.has5g && <li className="rounded bg-brand-50 px-1.5 py-0.5 font-medium text-brand-700">5G</li>}
+        {phone.has5g && <li className="rounded bg-brand-soft px-1.5 py-0.5 font-medium text-on-brand-soft">5G</li>}
         <li className="rounded bg-surface px-1.5 py-0.5">{storage}</li>
         <li className="rounded bg-surface px-1.5 py-0.5">{phone.displayInches}&quot;</li>
         <li className="rounded bg-surface px-1.5 py-0.5">{phone.batteryMah.toLocaleString("en-US")} mAh</li>

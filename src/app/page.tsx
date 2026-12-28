@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import Image from "next/image";
 import Link from "next/link";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
@@ -12,7 +13,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-brand-700 text-white">
+      <section className="relative isolate overflow-hidden bg-hero text-white">
         <Image
           src={heroImage}
           alt=""
@@ -27,7 +28,7 @@ export default async function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/80 via-brand-900/40 to-transparent"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-hero-shade/80 via-hero-shade/40 to-transparent"
         />
         <div className="container-page py-20 sm:py-28">
           <p className="text-sm font-medium uppercase tracking-widest text-white/80">Aster Mobile</p>
@@ -40,7 +41,7 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/phones"
-              className="rounded-full bg-white px-5 py-3 font-semibold text-brand-700 hover:bg-brand-50"
+              className="rounded-full bg-white px-5 py-3 font-semibold text-hero hover:bg-white/90"
             >
               Shop phones
             </Link>
@@ -58,7 +59,7 @@ export default async function HomePage() {
         <section className="container-page pt-14" aria-labelledby="deals-heading">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 id="deals-heading" className="text-2xl font-semibold tracking-tight">This week&apos;s deals</h2>
-            <Link href="/deals" className="text-sm font-semibold text-brand-600 hover:underline">
+            <Link href="/deals" className="text-sm font-semibold text-link hover:underline">
               All deals
             </Link>
           </div>
@@ -72,7 +73,7 @@ export default async function HomePage() {
             <h2 className="text-2xl font-semibold tracking-tight">Featured phones</h2>
             <p className="text-muted">Recent 5G flagships and best sellers.</p>
           </div>
-          <Link href="/phones" className="text-sm font-semibold text-brand-600 hover:underline">
+          <Link href="/phones" className="text-sm font-semibold text-link hover:underline">
             See all phones
           </Link>
         </div>
@@ -89,12 +90,9 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex items-center sm:justify-end">
-            <Link
-              href="/plans"
-              className="rounded-full bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700"
-            >
+            <Button as={Link} href="/plans">
               Bring your own phone
-            </Link>
+            </Button>
           </div>
         </div>
       </section>

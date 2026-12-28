@@ -20,12 +20,12 @@ export function AutoSubmitSelect({ name, label, defaultValue, children }: Props)
         defaultValue={defaultValue}
         disabled={pending}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="rounded-lg border border-line bg-white px-2 py-1.5 font-medium disabled:opacity-60"
+        className="rounded-lg border border-line bg-raised px-2 py-1.5 font-medium disabled:opacity-60"
       >
         {children}
       </select>
       <noscript>
-        <button type="submit" className="text-brand-600">Update</button>
+        <button type="submit" className="text-link">Update</button>
       </noscript>
     </label>
   );

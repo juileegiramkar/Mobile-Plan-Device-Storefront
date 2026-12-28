@@ -9,11 +9,11 @@ export async function PromoStrip() {
   if (!showSitewideBanner || !top) return null;
   const ends = formatEnds(top.endsAt);
   return (
-    <div className="bg-ink text-white">
+    <div className="bg-ink text-canvas">
       <div className="container-page flex min-h-10 items-center justify-center gap-2 py-2 text-center text-sm">
         <span className="font-medium">{top.title}</span>
-        {ends && <span className="hidden text-white/70 sm:inline">· {ends}</span>}
-        <Link href={dealHref(top)} className="font-semibold underline underline-offset-2 hover:text-accent-100">
+        {ends && <span className="hidden text-canvas/70 sm:inline">· {ends}</span>}
+        <Link href={dealHref(top)} className="font-semibold underline underline-offset-2">
           Shop the deal
         </Link>
       </div>

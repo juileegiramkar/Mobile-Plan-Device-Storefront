@@ -1,3 +1,4 @@
+import { Button } from "@aster/react";
 import {
   BATTERY_OPTIONS,
   RAM_OPTIONS,
@@ -38,7 +39,7 @@ function Check(props: { name: string; value: string; label: string; checked: boo
         name={props.name}
         value={props.value}
         defaultChecked={props.checked}
-        className="size-4 accent-brand-600"
+        className="size-4 accent-brand"
       />
       <span>{props.label}</span>
     </label>
@@ -59,7 +60,7 @@ export function FilterPanel({ filters, brands, formId }: Props) {
         ))}
         {rest.length > 0 && (
           <details open={restSelected} className="pt-1">
-            <summary className="cursor-pointer text-sm font-medium text-brand-600">
+            <summary className="cursor-pointer text-sm font-medium text-link">
               {rest.length} more brands
             </summary>
             <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto pr-1">
@@ -146,12 +147,9 @@ export function FilterPanel({ filters, brands, formId }: Props) {
         </div>
       </Fieldset>
 
-      <button
-        type="submit"
-        className="mt-2 w-full rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-      >
+      <Button type="submit" block>
         Apply filters
-      </button>
+      </Button>
     </FilterForm>
   );
 }
