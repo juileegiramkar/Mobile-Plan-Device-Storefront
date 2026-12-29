@@ -249,3 +249,21 @@ export function promotionSeed(now = new Date()): PromotionSeed[] {
     },
   ];
 }
+
+export type PromotionWindow = { slug: string; startsAt: Date | null; endsAt: Date | null };
+
+/**
+ * Deploys seed a database only once, so the demo's limited-time deals would
+ * otherwise end for good a few weeks after the first deploy. For each seeded
+ * deal whose end date has passed, returns the dates it would get if the seed
+ * ran now. Deals still running, deals with no end date and deals added after
+ * seeding are left alone.
+ */
+export function renewedPromotionWindows(rows: PromotionWindow[], now = new Date()): PromotionWindow[] {
+  const seeded = new Map(promotionSeed(now).map((promo) => [promo.slug, promo]));
+  return rows.flatMap((row) => {
+    const fresh = seeded.get(row.slug);
+    if (!fresh?.endsAt || !row.endsAt || row.endsAt > now) return [];
+    return [{ slug: row.slug, startsAt: fresh.startsAt, endsAt: fresh.endsAt }];
+  });
+}
