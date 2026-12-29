@@ -130,6 +130,7 @@ npm run dev          # http://localhost:3000
 | `npm run test:e2e` | Playwright against a production build (run `npm run build` first) |
 | `npm run perf -- <label>` | Lighthouse and interaction timings against a running build, saved to `perf/<label>.json` |
 | `npm run db:setup` | Apply migrations and seed; `npm run db:seed -- --all` also clears orders and experiment events |
+| `npm run db:renew-promotions` | Restart demo deals whose end date has passed, with their original length (runs on every deploy) |
 | `npm run data:import` | Rebuild `data/phones.json` from the pinned source dataset |
 | `npm run images` | Generate product renders into `public/generated` (runs before dev and build) |
 
@@ -222,7 +223,10 @@ above) and, as an overall score, in Vercel Speed Insights.
    only: the end-to-end tests place orders on previews without a card.
 4. Deploy. `vercel.json` runs `npm run db:deploy` before every build: it
    applies migrations and seeds the catalog only when the database is empty,
-   so admin changes survive redeploys.
+   so admin changes survive redeploys. It then restarts any seeded
+   limited-time deal that has ended (the flash sale runs 10 days, the 5G
+   bundle 30), so the demo always has its deals running. Between deploys a
+   deal can still end; the next deploy brings it back.
 5. Every pull request then gets a preview deployment. When it is ready,
    Vercel sends a `vercel.deployment.success` repository dispatch event and
    `.github/workflows/preview-e2e.yml` runs the Playwright suite against the
