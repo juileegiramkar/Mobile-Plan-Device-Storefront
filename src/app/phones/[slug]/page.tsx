@@ -8,12 +8,15 @@ import { PlanPicker } from "@/components/cart/plan-picker";
 import { SubmitButton } from "@/components/cart/submit-button";
 import { PhoneConfigurator } from "@/components/catalog/phone-configurator";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
+import { FirstPaintReady, HoldFirstPaintUntil } from "@/components/layout/first-paint";
 import { getPhone, getSimilarPhones, getTopPhoneSlugs, type PhoneDetail } from "@/lib/catalog/queries";
 import { formatRam, monthlyInstallment } from "@/lib/format";
 import { getPlans } from "@/lib/plans/queries";
 import { matchDeviceDeals } from "@/lib/promotions/engine";
 import { formatEnds } from "@/lib/promotions/links";
 import { getStorefrontPromotions, type StorefrontPromotion } from "@/lib/promotions/queries";
+
+const DETAILS_READY = "phone-details-ready";
 
 /** The most popular phones are prerendered; the rest render on first visit. */
 export async function generateStaticParams() {
@@ -36,6 +39,8 @@ export async function generateMetadata({ params }: PageProps<"/phones/[slug]">):
 export default function PhonePage({ params }: PageProps<"/phones/[slug]">) {
   return (
     <div className="container-page py-8">
+      {/* Paint the phone with the page, not after React's batched reveal. */}
+      <HoldFirstPaintUntil id={DETAILS_READY} />
       <Suspense fallback={<DetailFallback />}>
         <PhoneDetails params={params} />
       </Suspense>
@@ -183,6 +188,7 @@ async function PhoneDetails({ params }: Pick<PageProps<"/phones/[slug]">, "param
           <PhoneGrid phones={similar} />
         </section>
       )}
+      <FirstPaintReady id={DETAILS_READY} />
     </>
   );
 }
