@@ -6,6 +6,7 @@ import { FilterPanel } from "@/components/catalog/filter-panel";
 import { Pagination } from "@/components/catalog/pagination";
 import { PhoneGrid } from "@/components/catalog/phone-grid";
 import { PhoneGridSkeleton } from "@/components/catalog/phone-grid-skeleton";
+import { FirstPaintReady, HoldFirstPaintUntil } from "@/components/layout/first-paint";
 import { SortSelect } from "@/components/catalog/sort-select";
 import { phoneBadges } from "@/components/promotions/badges";
 import { activeFilterCount, parseFilters, phonesHref } from "@/lib/catalog/filters";
@@ -18,11 +19,14 @@ export const metadata: Metadata = {
 };
 
 const FORM_ID = "phone-filters";
+const RESULTS_READY = "phone-results-ready";
 
 export default function PhonesPage({ searchParams }: PageProps<"/phones">) {
   return (
     <div className="container-page py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Phones</h1>
+      {/* Paint the results with the page, not after React's batched reveal. */}
+      <HoldFirstPaintUntil id={RESULTS_READY} />
       <Suspense fallback={<ListingFallback />}>
         <Listing searchParams={searchParams} />
       </Suspense>
@@ -101,6 +105,7 @@ async function Listing({ searchParams }: Pick<PageProps<"/phones">, "searchParam
             )}
           </div>
           <Pagination filters={filters} pageCount={result.pageCount} />
+          <FirstPaintReady id={RESULTS_READY} />
         </section>
       </Suspense>
     </div>
