@@ -83,6 +83,47 @@ Already in place before this work, and kept: static shells for every page
 catalog and promotion queries, streaming of request-specific parts through
 `<Suspense>`, a proxy limited to `/plans` and `/admin`, and self-hosted fonts.
 
+## Regression: streamed results painted late
+
+After the move to the design system, CI measured LCP at about 2.0 s on
+`/phones` and the filtered listing in every run (1.07 s before), and the
+phone page flipped between 1.07 s and 1.9 s. CI only printed the numbers, so
+nothing failed.
+
+The cause was older than the design system; its larger phone tile only made
+it show every time. On these pages the results are request-specific, so they
+stream inside a `<Suspense>` boundary after the static shell. React reveals a
+boundary that arrives after the first paint in batches, at most every 300 ms,
+so the first phone image painted about 500 ms after it had loaded. Lighthouse
+then counts the JavaScript, hydration and link prefetches that finished
+before that late paint, and its simulated LCP jumps by about 0.9 s. It was a
+race: whenever the results arrived before the first paint, LCP matched FCP.
+Before the design system, a paragraph painted with the shell was often the
+LCP element on a phone screen (about 22,000 px², against 19,900 px² for the
+first phone image); the new tile's image is larger, so LCP waited for the
+results. The late swap from skeleton to results could also shift the page:
+some CI runs measured CLS 0.497 on the filtered listing.
+
+**Fix:** the listing and phone pages render
+`<link rel="expect" href="#…" blocking="render">` (React hoists it into
+`<head>`), pointing at a marker at the end of the streamed content
+(`src/components/layout/first-paint.tsx`). The first paint waits until the
+content is parsed (the server sends it within about 100 ms of the shell), so
+React reveals it in the first frame and the skeleton no longer flashes.
+Supported in Chrome and Edge 124+, Safari 18.2+ and Firefox 162+; other
+browsers ignore it and behave as before.
+
+| Page (local, median of 5) | LCP before fix | LCP after fix |
+| --- | ---: | ---: |
+| Phone listing | 2.09 s | **1.14 s** |
+| Filtered listing | 2.10 s | **1.09 s** |
+| Phone detail | 1.08 s | 1.07 s |
+| Home | 1.09 s | 1.10 s |
+| Plans | 0.94 s | 0.92 s |
+
+CI now fails the perf job when any page's LCP is over 1.5 s, CLS over 0.1 or
+the slowest interaction over 200 ms (`scripts/perf-budget.mjs`).
+
 ## Tried and reverted
 
 - **`experimental.inlineCss`.** It removes the stylesheet request, but Next.js
