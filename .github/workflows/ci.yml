@@ -105,3 +105,8 @@ jobs:
         with:
           name: perf-results
           path: perf/ci.json
+      # Last, so the summary and results are kept when a page is over budget.
+      - name: Check budgets
+        run: |
+          set -o pipefail
+          node scripts/perf-budget.mjs perf/ci.json | tee -a "$GITHUB_STEP_SUMMARY"
