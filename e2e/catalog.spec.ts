@@ -38,10 +38,14 @@ test.describe("phone catalog", () => {
   });
 
   test("phone page shows specs and live deals", async ({ page }) => {
-    await page.goto("/phones/samsung-galaxy-s21-ultra-5g");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Galaxy S21 Ultra 5G/);
+    // A phone under $300 gets the seeded pay-in-full deal, which has no end
+    // date, so this holds however long ago the database was seeded. The
+    // limited-time deals (flash sale, 5G bundle) end on a date.
+    await page.goto("/phones/samsung-galaxy-a32-5g");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Galaxy A32 5G/);
     await expect(page.getByRole("heading", { name: /specifications/i })).toBeVisible();
-    await expect(page.getByText(/flash sale/i).first()).toBeVisible();
+    const deals = page.getByRole("region", { name: "Deals on this phone" });
+    await expect(deals).toContainText("$50 off phones under $300 when you pay in full");
   });
 
   test("unknown phones get a 404 page", async ({ page }) => {
